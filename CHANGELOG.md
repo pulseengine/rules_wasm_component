@@ -22,6 +22,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- `tools/ssh_keygen` ignores RUSTSEC-2026-0620 (curve25519-dalek 4.1.3, AVX-512 backend). 4.x selects that backend only when built with nightly Rust on an AVX-512 CPU; this repo builds with stable 1.100.0. The patched 5.1.0 needs ssh-key 0.7 (#747). The ignore expires with the file's other ignores on 2027-02-22.
 - `wkg_fetch` and `wkg_lock` called the file_ops toolchain with argv subcommands it does not support; they now pass a JSON config (#775). The file_ops wrapper fails on an unknown operation type instead of skipping it.
 
 ### Documentation
