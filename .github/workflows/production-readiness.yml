@@ -58,11 +58,15 @@ jobs:
 
   smoke-tests:
     name: Smoke Tests
-    # Stays on ${{ matrix.os }}: macOS needs a GitHub-hosted image.
-    runs-on: ${{ matrix.os }}
+    # Hosted, per matrix cell: macOS needs a GitHub-hosted image.
+    # matrix.runner keeps the job name "Smoke Tests (macos-latest)": hosted macOS arm64 pool short since 2026-11-02; owner 2026-12-03: run on macos-15-intel, names unchanged (required contexts bind to them); revert when GitHub recovers.
+    runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
         os: [macos-latest]
+        include:
+          - os: macos-latest
+            runner: macos-15-intel
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
