@@ -296,8 +296,11 @@ jobs:
 
   test-macos:
     name: Test on macos-latest
-    # Stays on macos-latest: smithy fleet is Linux-only.
-    runs-on: macos-latest
+    # GitHub-hosted: smithy fleet is Linux-only. On macos-15-intel because the
+    # hosted macOS arm64 pool is short since 2026-11-02 (owner 2026-12-03). The
+    # name stays "macos-latest": the required context binds to it. Revert to
+    # macos-latest when GitHub recovers.
+    runs-on: macos-15-intel
     needs: [lint, hermiticity-check]
 
     steps:
