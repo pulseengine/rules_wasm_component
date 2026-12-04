@@ -418,7 +418,7 @@ wasm_component_download(
     name = "file_ops_component_external",
     filename = "file_ops_component.wasm",
     tool_name = "file-ops-component",
-    version = "0.2.0",
+    version = "0.3.0",
 )
 
 # WSC (WebAssembly Signature Component) for signing (version in //checksums/tools/wsc.json)
