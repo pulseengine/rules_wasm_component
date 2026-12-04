@@ -1,12 +1,24 @@
 {
   "tool_name": "file-ops-component",
   "github_repo": "pulseengine/kapsel",
-  "latest_version": "0.2.0",
-  "last_checked": "2025-11-01T16:00:00.000000Z",
+  "latest_version": "0.3.0",
+  "last_checked": "2026-12-04T00:00:00.000000Z",
   "supported_platforms": [
     "wasm_component"
   ],
   "versions": {
+    "0.3.0": {
+      "release_date": "2026-12-02",
+      "description": "Rust build (was TinyGo); same CLI and JSON contract. Imports WASI 0.2.12, needs wasmtime >= 46.0.0. Accepts a relative workspace_dir and src_paths as an alias of sources.",
+      "platforms": {
+        "wasm_component": {
+          "sha256": "ee538eec297104ee2ea92d3f593f2df0206017cc9f3037435bc152825006f3a7",
+          "url_suffix": "file_ops_component.wasm",
+          "size_kb": 296,
+          "notes": "Same digest as the cosign-signed layer of ghcr.io/pulseengine/kapsel:v0.3.0. AOT is compiled locally (//tools/file_ops:file_ops_aot), so the release AOT asset is not pinned."
+        }
+      }
+    },
     "0.2.0": {
       "release_date": "2025-11-01",
       "description": "Tier 1 File Operations - Added concatenate-files, read-file, write-file, append-to-file, move-path and enhanced security",
@@ -18,41 +30,12 @@
           "notes": "Includes concatenate-files operation for file merging"
         }
       }
-    },
-    "0.1.0-rc.3": {
-      "release_date": "2024-10-24",
-      "description": "AOT compilation support for 100x faster startup and 2-5x runtime improvement",
-      "platforms": {
-        "wasm_component": {
-          "sha256": "8a9b1aa8a2c9d3dc36f1724ccbf24a48c473808d9017b059c84afddc55743f1e",
-          "url_suffix": "file_ops_component.wasm",
-          "size_kb": 853,
-          "notes": "Regular WASM variant (identical to rc.2). For AOT variant, see wasm_component_aot."
-        },
-        "wasm_component_aot": {
-          "sha256": "4fc117fae701ffd74b03dd72bbbeaf4ccdd1677ad15effa5c306a809de256938",
-          "url_suffix": "file_ops_component_aot.wasm",
-          "size_kb": 22851,
-          "notes": "AOT-embedded variant with native code for Linux/macOS/Windows x64+ARM64. 100x faster startup."
-        }
-      }
-    },
-    "0.1.0-rc.2": {
-      "release_date": "2024-10-24",
-      "description": "Stable pre-release with dependency updates",
-      "platforms": {
-        "wasm_component": {
-          "sha256": "8a9b1aa8a2c9d3dc36f1724ccbf24a48c473808d9017b059c84afddc55743f1e",
-          "url_suffix": "file_ops_component.wasm",
-          "size_kb": 853
-        }
-      }
     }
   },
   "security": {
     "signing": "Cosign keyless (GitHub OIDC)",
     "provenance": "SLSA attestation available",
-    "oci_registry": "ghcr.io/pulseengine/bazel-file-ops-component"
+    "oci_registry": "ghcr.io/pulseengine/kapsel"
   },
   "notes": [
     "Platform-independent WebAssembly component",
