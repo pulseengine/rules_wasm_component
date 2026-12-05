@@ -254,7 +254,7 @@ jobs:
 
       # The Rust 1.100.0 sample component: its wit-component-fixup module runs
       # _initialize as its start function (witness#402) and it runs on the
-      # registered wasmtime 50.0.3 but not on 45.0.1 (ordeal#309).
+      # registered wasmtime 51.0.1 but not on 45.0.1 (ordeal#309).
       - name: Rust 1.100.0 sample component (shape and wasmtime floor)
         run: bazel test --disk_cache=~/.cache/rwc-disk-cache --test_output=errors -- //test/rust_1100:sample_test
 
