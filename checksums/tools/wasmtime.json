@@ -1,7 +1,7 @@
 {
   "tool_name": "wasmtime",
   "github_repo": "bytecodealliance/wasmtime",
-  "latest_version": "50.0.3",
+  "latest_version": "51.0.1",
   "last_checked": "2026-07-30T03:58:33.483311Z",
   "versions": {
     "43.0.1": {
@@ -125,6 +125,31 @@
         },
         "darwin_amd64": {
           "sha256": "e932d811801e6d7646683b59cfb3b30e292049dbe04f26e324eb6f6a069b927b",
+          "url_suffix": "x86_64-macos.tar.xz"
+        }
+      }
+    },
+    "51.0.1": {
+      "release_date": "2026-12-04",
+      "platforms": {
+        "linux_arm64": {
+          "sha256": "84646ecd42823fb3cbec4479d0c0c629f0e99bf441a73e3bbee0366658ca729a",
+          "url_suffix": "aarch64-linux.tar.xz"
+        },
+        "darwin_arm64": {
+          "sha256": "6f6de2edcc20725a531ecd148e33e6ec548eb498d99aaf9040829e2c54738790",
+          "url_suffix": "aarch64-macos.tar.xz"
+        },
+        "windows_amd64": {
+          "sha256": "061da7dbbe4ddba72b531e9b7b151e43dfb9136a45e1da440843937f37e2fec5",
+          "url_suffix": "x86_64-windows.zip"
+        },
+        "linux_amd64": {
+          "sha256": "8c811009ab8a6eb455848db88de26b4f907fda6369327eb8f836e2c1c05f48f8",
+          "url_suffix": "x86_64-linux.tar.xz"
+        },
+        "darwin_amd64": {
+          "sha256": "9b75dbed0903ee5f15f885b4e9e0bd2ed07578f901ae31c9bb0263c38438f615",
           "url_suffix": "x86_64-macos.tar.xz"
         }
       }
