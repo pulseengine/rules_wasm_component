@@ -6,8 +6,9 @@ All notable changes to this project will be documented in this file.
 
 ### ⚠️ Toolchain
 
+- Security: the registered wasmtime is 51.0.1 (was 50.0.3). It fixes RUSTSEC-2026-0633, -0634, -0636 to -0643, -0645, -0646 and -0648. 50.0.3 stays in `checksums/tools/wasmtime.json` until the Direct Integration Test pin moves.
 - Rust 1.100.0 is the registered toolchain (was 1.97.0), and CI installs exact 1.100.0.
-- Rust 1.100 wasip2 components require wasmtime ≥ 46.0.0 (ordeal#309). The wasmtime compatibility list for wasm-tools 1.246.2 now holds only 50.0.3.
+- Rust 1.100 wasip2 components require wasmtime ≥ 46.0.0 (ordeal#309). The wasmtime compatibility list for wasm-tools 1.246.2 now holds only 51.0.1.
 
 ### CI
 
@@ -18,7 +19,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- The file-ops component is kapsel 0.3.0 (was 0.2.0): a Rust build with the same CLI and JSON contract, importing WASI 0.2.12 (needs wasmtime ≥ 46.0.0; the toolchain is 50.0.3). Its registry metadata names `ghcr.io/pulseengine/kapsel`; the download stays the GitHub release asset. The 0.1.0-rc entries are removed from `checksums/tools/file-ops-component.json`.
+- The file-ops component is kapsel 0.3.0 (was 0.2.0): a Rust build with the same CLI and JSON contract, importing WASI 0.2.12 (needs wasmtime ≥ 46.0.0; the toolchain is 51.0.1). Its registry metadata names `ghcr.io/pulseengine/kapsel`; the download stays the GitHub release asset. The 0.1.0-rc entries are removed from `checksums/tools/file-ops-component.json`.
 
 - The `@crates` hub's wit-bindgen 0.63.0 now enables `async-spawn`, so P3 components built with `rust_wasm_component_bindgen` can call `wit_bindgen::spawn_local`. The async executor changes with it: exports register a spawn hook, and a cancelled root future is aborted inside a `FuturesUnordered` rather than dropped directly. `//test/p3:p3_spawn_build_test` covers it.
 
