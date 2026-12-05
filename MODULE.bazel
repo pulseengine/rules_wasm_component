@@ -251,7 +251,7 @@ wasmtime = use_extension("//wasm:extensions.bzl", "wasmtime")
 wasmtime.register(
     name = "wasmtime",
     strategy = "download",
-    version = "50.0.3",
+    version = "51.0.1",
 )
 use_repo(wasmtime, "wasmtime_toolchain")
 
