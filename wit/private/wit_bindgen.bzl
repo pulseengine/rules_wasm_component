@@ -109,8 +109,10 @@ def _wit_bindgen_impl(ctx):
     # Add additional derive attributes
     cmd_args.extend(_build_derive_args(ctx.attr.additional_derives))
 
-    # Add async interface configuration
-    cmd_args.extend(_build_async_args(ctx.attr.async_interfaces))
+    # Add async interface configuration. Native-guest bindings are always
+    # sync (below), so the guest-side async filters do not apply to them.
+    if ctx.attr.generation_mode != "native-guest":
+        cmd_args.extend(_build_async_args(ctx.attr.async_interfaces))
 
     # Add format flag if requested
     if ctx.attr.format_code:
@@ -130,6 +132,15 @@ def _wit_bindgen_impl(ctx):
             # Native-guest: use embedded runtime path for host compilation
             # The host build doesn't need async support or WASM-specific exports
             cmd_args.extend(["--runtime-path", "crate::wit_bindgen::rt"])
+
+            # Force sync bindings even when the WIT declares `async func`
+            # (#790). Asyncness is WIT-driven in wit-bindgen, so omitting
+            # --async is not enough: an `async func` generates calls into
+            # rt::async_support, which the embedded host runtime does not
+            # have. `-all` lifts and lowers every function synchronously,
+            # which the component model always permits. The equals form is
+            # needed because the value starts with a hyphen.
+            cmd_args.append("--async=-all")
         else:
             # Guest (WASM): use wit-bindgen crate runtime for full support including async
             cmd_args.extend(["--runtime-path", "wit_bindgen::rt"])

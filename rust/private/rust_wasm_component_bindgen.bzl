@@ -551,18 +551,13 @@ def rust_wasm_component_bindgen(
             runtime has no async_support).
         host_bindings: Whether to create `<name>_bindings_host`, a native
             (non-WASM) bindings library built from native-guest bindings with
-            the embedded runtime. Set `False` when nothing consumes it, e.g. a
-            component whose WIT declares `async func` (#720).
+            the embedded runtime. Set `False` when nothing consumes it.
 
-            The embedded runtime has no async_support, so native-guest
-            bindings for an `async func` cannot compile. When they contain
-            async code, `<name>_bindings_host` is generated as an EMPTY crate
-            (no bindings) and the build prints a warning, so `bazel build
-            //...` stays green (the native compile check of `srcs` is
-            `manual`, see rust_wasm_component's `host_library`).
-            Depending on that crate from host code then fails to resolve the
-            binding paths; pass `host_bindings = False` to drop the target
-            instead.
+            The embedded runtime has no async_support, so the native-guest
+            run passes `--async=-all`: a WIT `async func` gets a sync host
+            binding (#790). The host crate keeps a fallback from #720: if the
+            generated code still references async_support, it is generated
+            EMPTY with a warning instead of failing the build.
         **kwargs: Additional arguments passed to rust_wasm_component
     """
 

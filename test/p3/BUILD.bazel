@@ -5,6 +5,7 @@ P2 tests verify no regression, P3 tests verify the new attribute is accepted.
 """
 
 load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@rules_rust//rust:defs.bzl", "rust_test")
 load("@rules_wasm_component//rust:defs.bzl", "rust_wasm_component", "rust_wasm_component_bindgen")
 load("@rules_wasm_component//wasm:defs.bzl", "wasm_optimize")
 load("@rules_wasm_component//wit:defs.bzl", "wit_library")
@@ -156,6 +157,16 @@ build_test(
     ],
 )
 
+# Host code implements and calls the host bindings of an `async func` WIT.
+# Native-guest bindings are forced sync (`--async=-all`, #790); an empty host
+# crate (the pre-#790 fallback) or async host bindings fail to compile here.
+rust_test(
+    name = "p3_async_func_host_bindings_test",
+    srcs = ["host_asyncfn/host_asyncfn_test.rs"],
+    edition = "2021",
+    deps = [":hello_p3_asyncfn_bindings_host"],
+)
+
 # ============================================================================
 # WASI 0.3 interface WIT (stable v0.3.0) — covers wasi_p3_deps.bzl
 # ============================================================================
@@ -188,6 +199,7 @@ test_suite(
     name = "p3",
     tests = [
         ":p3_async_func_build_test",
+        ":p3_async_func_host_bindings_test",
         ":p3_build_test",
         ":p3_spawn_build_test",
         ":p3_sync_export_build_test",
@@ -200,6 +212,7 @@ test_suite(
     tests = [
         ":p2_build_test",
         ":p3_async_func_build_test",
+        ":p3_async_func_host_bindings_test",
         ":p3_build_test",
         ":p3_spawn_build_test",
         ":p3_sync_export_build_test",
