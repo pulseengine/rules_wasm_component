@@ -59,13 +59,25 @@ def _hermetic_env(repository_ctx, triple, varve_root, trust_root):
     }
 
 # `varve install` budget (#751): attempts x per-attempt timeout.
-_INSTALL_ATTEMPTS = 2
+_INSTALL_ATTEMPTS = 3
 _INSTALL_TIMEOUT_SECONDS = 900
 
 def _timed_out(result):
     # repository_ctx.execute reports its own timeout as exit code 256, which
     # no process exit status can produce, with stderr "Timed out".
     return result.return_code == 256
+
+def _transient(result):
+    """True for a failure worth another attempt: a timeout or a transport error.
+
+    varve exits 1 for a transport failure and for a refused layer alike
+    (`varve docs exit-codes`), so a transport error is recognised by varve's
+    own wording, e.g. "source transport error: io: Peer disconnected". If
+    that wording changes, nothing is retried and the fetch still fails.
+    """
+    return _timed_out(result) or (
+        result.return_code == 1 and "source transport error" in result.stderr + result.stdout
+    )
 
 def _host_triple(repository_ctx):
     os_name = repository_ctx.os.name.lower()
@@ -122,8 +134,10 @@ def _varve_tools_impl(repository_ctx):
     # 2026-12-09: 241-247 s, 1.6 s CPU). Hosted runners have hit the old
     # 600 s limit (#751). An install killed mid-way leaves nothing to resume
     # (24 KB in the root after 120 s), so each attempt starts from an empty
-    # root. Only a Bazel timeout is retried: any exit from varve itself,
-    # including a refused signature or a missing layer, fails at once.
+    # root. Only a Bazel timeout or a varve transport error is retried; any
+    # other failure, including a refused signature or a missing layer, fails
+    # at once. Every attempt is verified in full, so a retry accepts nothing
+    # the first attempt would have refused.
     result = None
     for attempt in range(_INSTALL_ATTEMPTS):
         if attempt > 0:
@@ -134,16 +148,16 @@ def _varve_tools_impl(repository_ctx):
             working_directory = "project",
             timeout = _INSTALL_TIMEOUT_SECONDS,
         )
-        if not _timed_out(result):
+        if not _transient(result):
             break
     if result.return_code != 0:
         fail("varve install failed (the layer did not verify or is unavailable):\n{}{}{}".format(
             result.stdout,
             result.stderr,
-            "\n(timed out on all {} attempts of {} s)".format(
+            "\n(transient failure on all {} attempts; {} s timeout each)".format(
                 _INSTALL_ATTEMPTS,
                 _INSTALL_TIMEOUT_SECONDS,
-            ) if _timed_out(result) else "",
+            ) if _transient(result) else "",
         ))
 
     # 5. Re-verify offline (the retained envelope) and expose the tools.
