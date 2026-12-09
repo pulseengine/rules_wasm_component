@@ -66,6 +66,17 @@ plant  = "ci-controls/varve-fallback-wins"
 expect = "fail"
 stderr_or_stdout_matches = "loom_toolchain_type.loom resolved to"
 
+# Run by "Test on ubuntu-24.04". The plant pins a varve layer the registry does
+# not have; fetching the varve tools must fail closed with varve's error, with
+# no retry and no fallback (#751 retries only Bazel's own install timeout).
+[[control]]
+id     = "varve-layer-unavailable"
+check  = "Test on ubuntu-24.04"
+run    = "bazel --max_idle_secs=5 build --disk_cache=~/.cache/rwc-disk-cache @varve_tools//:wasm-tools"
+plant  = "ci-controls/varve-layer-unavailable"
+expect = "fail"
+stderr_or_stdout_matches = "source has no layer matching"
+
 # Run by "Test on ubuntu-24.04". The plant builds the file_ops integration
 # test's workspace with a misspelled operation type; the file_ops wrapper must
 # fail the action instead of skipping the operation (#775).

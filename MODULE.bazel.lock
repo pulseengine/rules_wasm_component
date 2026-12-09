@@ -284,7 +284,7 @@
     },
     "//varve:varve.bzl%varve": {
       "general": {
-        "bzlTransitiveDigest": "VqUyf1RodW2GJ6wwtWzcGlFa4+R2ghhvV6ErCy8vzGk=",
+        "bzlTransitiveDigest": "gEuRzL3iaLenbfZzuBbzAtlxQBtEeFEEq7ldsNwHFXo=",
         "usagesDigest": "IlBVIpYDgzwALjW0UUHxZqIgYX2bEmGCiAEgsj+jPQU=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
