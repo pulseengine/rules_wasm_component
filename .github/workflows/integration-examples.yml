@@ -174,7 +174,7 @@ jobs:
         run: |
           # wasmtime-install-begin
           set -eu
-          WASMTIME_VERSION=50.0.3
+          WASMTIME_VERSION=51.0.1
           SHA=$(jq -r --arg v "$WASMTIME_VERSION" '.versions[$v].platforms.linux_amd64.sha256' checksums/tools/wasmtime.json)
           ARCHIVE="wasmtime-v${WASMTIME_VERSION}-x86_64-linux.tar.xz"
           curl -fsSL -o "$RUNNER_TEMP/$ARCHIVE" "https://github.com/bytecodealliance/wasmtime/releases/download/v${WASMTIME_VERSION}/$ARCHIVE"

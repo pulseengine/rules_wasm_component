@@ -111,7 +111,7 @@ expect = "fail"
 stderr_or_stdout_matches = "content changed after attestation"
 
 # Run by "Direct Integration Test" (Integration Examples workflow), which
-# runs the install snippet itself. The plant replaces the wasmtime 50.0.3
+# runs the install snippet itself. The plant replaces the wasmtime 51.0.1
 # linux_amd64 sha256 with zeros; the pinned install must refuse the archive.
 [[control]]
 id     = "wasmtime-install-wrong-sha"
