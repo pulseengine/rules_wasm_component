@@ -25,6 +25,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Host bindings (`<name>_bindings_host`) for a WIT that declares `async func` are sync and usable (#790). The native-guest wit-bindgen run passes `--async=-all`; before, wit-bindgen generated calls into `rt::async_support`, which the embedded host runtime lacks, and the host crate was generated empty (#720). `//test/p3:p3_async_func_host_bindings_test` implements and calls such a binding from host code.
 - `tools/ssh_keygen` ignores RUSTSEC-2026-0620 (curve25519-dalek 4.1.3, AVX-512 backend). 4.x selects that backend only when built with nightly Rust on an AVX-512 CPU; this repo builds with stable 1.100.0. The patched 5.1.0 needs ssh-key 0.7 (#747). The ignore expires with the file's other ignores on 2027-02-22.
 - `wkg_fetch` and `wkg_lock` called the file_ops toolchain with argv subcommands it does not support; they now pass a JSON config (#775). The file_ops wrapper fails on an unknown operation type instead of skipping it.
 
