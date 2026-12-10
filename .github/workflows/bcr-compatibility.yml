@@ -188,9 +188,9 @@ jobs:
 
   bcr-multi-platform-test:
     name: BCR Multi-Platform Test
-    # Hosted, per matrix cell: matrix is multi-OS (Linux/macOS/Windows) + Bazel; smithy fleet is Linux-only without Bazel.
-    # matrix.runner, not matrix.os, so the cell names keep "macos-latest" while
-    # the job runs elsewhere: hosted macOS arm64 pool short since 2026-11-02; owner 2026-12-03: run on macos-15-intel, names unchanged (required contexts bind to them); revert when GitHub recovers.
+    # Hosted, per matrix cell: matrix is multi-OS (Linux/Windows) + Bazel; smithy fleet is Linux-only without Bazel.
+    # The macOS cells moved to hosted-macos.yml (owner decision
+    # macos-off-gate, 2026-12-10): push to main, nightly and dispatch only.
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     # Run on all PRs and main branch to catch Windows issues early
@@ -199,7 +199,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
         # Each cell runs the Bazel it names: the step "Select the Bazel version
         # under test" sets USE_BAZEL_VERSION and fails if bazelisk runs another
         # one. Before that step existed, every cell ran .bazelversion (8.2.1).
@@ -208,8 +208,6 @@ jobs:
         include:
           - os: ubuntu-24.04
             runner: ubuntu-24.04
-          - os: macos-latest
-            runner: macos-15-intel
           - os: windows-latest
             runner: windows-latest
         exclude:

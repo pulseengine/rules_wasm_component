@@ -1,0 +1,8 @@
+{"total_count": 6, "jobs": [
+ {"name": "Test on macos-latest", "conclusion": "cancelled", "steps": []},
+ {"name": "BCR Multi-Platform Test (macos-latest, 7.x)", "conclusion": "success", "steps": [{"name": "Set up job"}]},
+ {"name": "BCR Multi-Platform Test (macos-latest, 8.x)", "conclusion": "success", "steps": [{"name": "Set up job"}]},
+ {"name": "BCR Multi-Platform Test (macos-latest, 9.3.3)", "conclusion": "skipped", "steps": []},
+ {"name": "Smoke Tests (macos-latest)", "conclusion": "success", "steps": [{"name": "Set up job"}]},
+ {"name": "self-job", "conclusion": null, "steps": [{"name": "Set up job"}]}
+]}

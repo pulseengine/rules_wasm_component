@@ -240,3 +240,34 @@ run    = "env -u USE_BAZEL_VERSION sh -c 'BAZEL_UNDER_TEST=9.3.3 bash -c \"$(sed
 plant  = "ci-controls/matrix-bazel-version"
 expect = "fail"
 stderr_or_stdout_matches = "requested Bazel 9.3.3 but bazelisk ran 8"
+
+# Run by the "Self-hosted fork guard" job. Runs the classifier of
+# hosted-macos.yml "Report hosted macOS failures" (extracted verbatim) on the
+# job list in .github/scripts/testdata/hosted-macos-jobs.json; SELF stands for
+# the report job, which the classifier must skip. A red macOS job must be
+# reported, so it can open or update the hosted-macos issue.
+[[control]]
+id     = "hosted-report-failure"
+check  = "Report hosted macOS failures"
+run    = "sh -c 'JOBS=.github/scripts/testdata/hosted-macos-jobs.json SELF=self-job sh -c \"$(sed -n \"/# hosted-report-begin/,/# hosted-report-end/p\" .github/workflows/hosted-macos.yml)\"'"
+plant  = "ci-controls/hosted-report-failure"
+expect = "fail"
+stderr_or_stdout_matches = "FAILURE: Smoke Tests \\(macos-latest\\)"
+
+# Same classifier; a job cancelled before its first step is a runner no-show.
+[[control]]
+id     = "hosted-report-no-show"
+check  = "Report hosted macOS failures"
+run    = "sh -c 'JOBS=.github/scripts/testdata/hosted-macos-jobs.json SELF=self-job sh -c \"$(sed -n \"/# hosted-report-begin/,/# hosted-report-end/p\" .github/workflows/hosted-macos.yml)\"'"
+plant  = "ci-controls/hosted-report-no-show"
+expect = "fail"
+stderr_or_stdout_matches = "NO-SHOW: Test on macos-latest: cancelled with 0 steps"
+
+# Same classifier; an empty jobs list (API error) is an ERROR, never a pass.
+[[control]]
+id     = "hosted-report-empty"
+check  = "Report hosted macOS failures"
+run    = "sh -c 'JOBS=.github/scripts/testdata/hosted-macos-jobs.json SELF=self-job sh -c \"$(sed -n \"/# hosted-report-begin/,/# hosted-report-end/p\" .github/workflows/hosted-macos.yml)\"'"
+plant  = "ci-controls/hosted-report-empty"
+expect = "fail"
+stderr_or_stdout_matches = "ERROR: the jobs list of this run is missing or empty"

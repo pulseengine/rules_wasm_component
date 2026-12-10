@@ -294,117 +294,9 @@ jobs:
           bazel build //examples/basic:hello_component
           wasm-tools validate bazel-bin/examples/basic/hello_component.wasm || true
 
-  test-macos:
-    name: Test on macos-latest
-    # GitHub-hosted: smithy fleet is Linux-only. On macos-15-intel because the
-    # hosted macOS arm64 pool is short since 2026-11-02 (owner 2026-12-03). The
-    # name stays "macos-latest": the required context binds to it. Revert to
-    # macos-latest when GitHub recovers.
-    runs-on: macos-15-intel
-    needs: [lint, hermiticity-check]
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          submodules: false
-
-      - name: Cache Bazel
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: |
-            ~/.cache/bazel
-            ~/.cache/bazelisk
-          key: ${{ runner.os }}-bazel-${{ hashFiles('MODULE.bazel', 'WORKSPACE.bazel', '**/*.bzl') }}
-          restore-keys: |
-            ${{ runner.os }}-bazel-
-
-      - name: Install Bazelisk
-        run: |
-          curl -fsSLO https://github.com/bazelbuild/bazelisk/releases/download/v1.30.0/bazelisk-darwin-amd64
-          echo "a0e6468b0c6b812f782d8cbfb05824121f6980c0bd70aaa1774fb8272bb7b2ad  bazelisk-darwin-amd64" | shasum -a 256 -c -
-          chmod +x bazelisk-darwin-amd64
-          sudo mv bazelisk-darwin-amd64 /usr/local/bin/bazel
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (branch head 2026-11-20)
-        with:
-          toolchain: 1.100.0
-          targets: wasm32-wasip1,wasm32-wasip2,wasm32-unknown-unknown
-          components: clippy
-
-      - name: Install Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: "18"
-
-      - name: Verify Bazel Installation
-        run: bazel version
-
-      - name: Build All Targets
-        run: |
-          # Build core working targets using explicit inclusions
-          # Excluding Go components with manual exports (need wit-bindgen-go migration)
-          bazel build --keep_going -- \
-            //examples/go_component:http_service_component \
-            //examples/go_component:http_service_docs \
-            //examples/go_component:simple_test \
-            //examples/go_component:calculator_wit \
-            //examples/go_component:http_service_wit \
-            //examples/basic/... \
-            //examples/simple_module/... \
-            //examples/cli_tool_example/... \
-            //examples/cpp_component/... \
-            //examples/js_component:simple_js_component \
-            //examples/js_component:hello_js_component \
-            //examples/js_component:calc_js_component \
-            //examples/wasm_signing/... \
-            //rust/... \
-            //go/... \
-            //cpp/... \
-            //js/... \
-            //wasm/... \
-            //wit/... \
-            //tools/... \
-            //providers/... \
-            //test/go/... \
-            -//test/go:go_integration_tests \
-            -//test/go:test_calculator_component_valid_wasm \
-            -//test/go:test_debug_component_valid_wasm \
-            -//test/go:test_http_service_exports_verification \
-            //test/cpp/... \
-            //test/unit/... \
-            //test/integration/... \
-            -//examples/cpp_component/multi_component_system:analytics_service \
-            -//examples/go_component:calculator_component \
-            -//examples/go_component:calculator_component_debug \
-            -//examples/go_component:calculator_docs \
-            -//examples/simple_oci_test/... \
-            -//examples/microservices_architecture/... \
-            -//test/integration:validate_consumer_deps \
-            -//test_wit_deps/consumer:check_deps \
-            -//examples/cli_tool_example:file_processor_cli_wasm_lib_release_host \
-            -//tools/checksum_updater_wasm/... \
-            -//test/integration:wasi_component_wasm_lib_release_host \
-            -//test/integration:service_b_component_wasm_lib_release_host \
-
-      - name: Run Tests
-        run: bazel test --test_output=errors -- //test/integration:basic_component_build_test //test/integration:basic_component_validation //test/unit:unit_tests //test/js:test_hello_js_component_provides_info //test/js:test_calc_js_component_provides_info //test/js:test_npm_dependencies_installation //test/varve:varve_resolution_test
-
-      - name: Run Clippy
-        run: echo "Skipping clippy for now due to target triple issues"
-
-      - name: Validate Toolchain Download Fix
-        run: echo "Skipping toolchain download validation test due to network dependency"
-
-      - name: Build Examples
-        run: |
-          bazel build //examples/basic:hello_component
-
-      - name: Validate Generated Files
-        run: |
-          # Check that WASM files are valid
-          bazel build //examples/basic:hello_component
-          wasm-tools validate bazel-bin/examples/basic/hello_component.wasm || true
+  # Test on macos-latest moved to hosted-macos.yml: push to main, nightly
+  # and dispatch only, required nowhere (owner decision macos-off-gate,
+  # 2026-12-10).
 
   test-windows:
     name: Test on windows-latest
@@ -550,7 +442,7 @@ jobs:
     name: Integration Tests
     # Stays on ubuntu-24.04: Bazel + sudo apt-get install not supported on smithy fleet.
     runs-on: ubuntu-24.04
-    needs: [test-linux, test-macos]
+    needs: [test-linux]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -643,7 +535,7 @@ jobs:
   release:
     name: Release
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
-    needs: [test-linux, test-macos, integration, bcr-docker-test, hermiticity-check]
+    needs: [test-linux, integration, bcr-docker-test, hermiticity-check]
     if: github.ref == 'refs/heads/main'
 
     steps:
@@ -734,6 +626,10 @@ jobs:
           "$PY" .github/scripts/run_ci_controls.py --only aggregate-gate-bcr
           "$PY" .github/scripts/run_ci_controls.py --only aggregate-gate-production-cancelled
           "$PY" .github/scripts/run_ci_controls.py --only aggregate-gate-bcr-cancelled
+          # The classifier of hosted-macos.yml "Report hosted macOS failures".
+          "$PY" .github/scripts/run_ci_controls.py --only hosted-report-failure
+          "$PY" .github/scripts/run_ci_controls.py --only hosted-report-no-show
+          "$PY" .github/scripts/run_ci_controls.py --only hosted-report-empty
 
   # rivet's trace must validate on every PR: `rivet validate` failed on main
   # for weeks with nothing to catch it (fixed in #731). rivet is pinned by

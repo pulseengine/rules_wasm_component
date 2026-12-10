@@ -1,0 +1,321 @@
+name: Hosted macOS
+
+# Owner decision macos-off-gate (2026-12-10): hosted macOS jobs are required
+# nowhere and never run on pull requests or in the merge queue. They run on
+# every push to main, nightly, and on manual dispatch. Linux (ci.yml,
+# bcr-compatibility.yml, production-readiness.yml) is the merge gate; hosted
+# Windows stays where it is and stays required. A red job or a runner no-show
+# on main opens or updates one issue labelled hosted-macos (job "Report
+# hosted macOS failures"). Wrong if macOS-only regressions show up often in
+# those issues: then it goes back to the owner (own Mac runner).
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+
+jobs:
+  test-macos:
+    name: Test on macos-latest
+    # GitHub-hosted: smithy fleet is Linux-only. On macos-15-intel because the
+    # hosted macOS arm64 pool is short since 2026-11-02 (owner 2026-12-03).
+    # Revert to macos-latest when GitHub recovers.
+    runs-on: macos-15-intel
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: false
+
+      - name: Cache Bazel
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cache/bazel
+            ~/.cache/bazelisk
+          key: ${{ runner.os }}-bazel-${{ hashFiles('MODULE.bazel', 'WORKSPACE.bazel', '**/*.bzl') }}
+          restore-keys: |
+            ${{ runner.os }}-bazel-
+
+      - name: Install Bazelisk
+        run: |
+          curl -fsSLO https://github.com/bazelbuild/bazelisk/releases/download/v1.30.0/bazelisk-darwin-amd64
+          echo "a0e6468b0c6b812f782d8cbfb05824121f6980c0bd70aaa1774fb8272bb7b2ad  bazelisk-darwin-amd64" | shasum -a 256 -c -
+          chmod +x bazelisk-darwin-amd64
+          sudo mv bazelisk-darwin-amd64 /usr/local/bin/bazel
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (branch head 2026-11-20)
+        with:
+          toolchain: 1.100.0
+          targets: wasm32-wasip1,wasm32-wasip2,wasm32-unknown-unknown
+          components: clippy
+
+      - name: Install Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "18"
+
+      - name: Verify Bazel Installation
+        run: bazel version
+
+      - name: Build All Targets
+        run: |
+          # Build core working targets using explicit inclusions
+          # Excluding Go components with manual exports (need wit-bindgen-go migration)
+          bazel build --keep_going -- \
+            //examples/go_component:http_service_component \
+            //examples/go_component:http_service_docs \
+            //examples/go_component:simple_test \
+            //examples/go_component:calculator_wit \
+            //examples/go_component:http_service_wit \
+            //examples/basic/... \
+            //examples/simple_module/... \
+            //examples/cli_tool_example/... \
+            //examples/cpp_component/... \
+            //examples/js_component:simple_js_component \
+            //examples/js_component:hello_js_component \
+            //examples/js_component:calc_js_component \
+            //examples/wasm_signing/... \
+            //rust/... \
+            //go/... \
+            //cpp/... \
+            //js/... \
+            //wasm/... \
+            //wit/... \
+            //tools/... \
+            //providers/... \
+            //test/go/... \
+            -//test/go:go_integration_tests \
+            -//test/go:test_calculator_component_valid_wasm \
+            -//test/go:test_debug_component_valid_wasm \
+            -//test/go:test_http_service_exports_verification \
+            //test/cpp/... \
+            //test/unit/... \
+            //test/integration/... \
+            -//examples/cpp_component/multi_component_system:analytics_service \
+            -//examples/go_component:calculator_component \
+            -//examples/go_component:calculator_component_debug \
+            -//examples/go_component:calculator_docs \
+            -//examples/simple_oci_test/... \
+            -//examples/microservices_architecture/... \
+            -//test/integration:validate_consumer_deps \
+            -//test_wit_deps/consumer:check_deps \
+            -//examples/cli_tool_example:file_processor_cli_wasm_lib_release_host \
+            -//tools/checksum_updater_wasm/... \
+            -//test/integration:wasi_component_wasm_lib_release_host \
+            -//test/integration:service_b_component_wasm_lib_release_host \
+
+      - name: Run Tests
+        run: bazel test --test_output=errors -- //test/integration:basic_component_build_test //test/integration:basic_component_validation //test/unit:unit_tests //test/js:test_hello_js_component_provides_info //test/js:test_calc_js_component_provides_info //test/js:test_npm_dependencies_installation //test/varve:varve_resolution_test
+
+      - name: Run Clippy
+        run: echo "Skipping clippy for now due to target triple issues"
+
+      - name: Validate Toolchain Download Fix
+        run: echo "Skipping toolchain download validation test due to network dependency"
+
+      - name: Build Examples
+        run: |
+          bazel build //examples/basic:hello_component
+
+      - name: Validate Generated Files
+        run: |
+          # Check that WASM files are valid
+          bazel build //examples/basic:hello_component
+          wasm-tools validate bazel-bin/examples/basic/hello_component.wasm || true
+
+  bcr-multi-platform-hosted:
+    name: BCR Multi-Platform Test
+    # The macOS cells of bcr-compatibility.yml's matrix; the Linux and
+    # Windows cells stay there. matrix.runner, not matrix.os: the hosted macOS
+    # arm64 pool is short since 2026-11-02 (owner 2026-12-03: macos-15-intel,
+    # cell names unchanged); revert when GitHub recovers.
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest]
+        # Each cell runs the Bazel it names: the step "Select the Bazel version
+        # under test" sets USE_BAZEL_VERSION and fails if bazelisk runs another
+        # one. Before that step existed, every cell ran .bazelversion (8.2.1).
+        # 9.3.3 is what relay and scry pin.
+        bazel_version: ["7.x", "8.x", "9.3.3"]
+        include:
+          - os: macos-latest
+            runner: macos-15-intel
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: false
+
+      - name: Setup Bazel
+        uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+        with:
+          bazelisk-version: "1.x"
+          bazelisk-cache: true
+
+      # Same block as bcr-compatibility.yml; its planted control
+      # (ci-controls.toml "matrix-bazel-version") runs in the Linux cell there.
+      - name: Select the Bazel version under test
+        shell: bash
+        env:
+          BAZEL_UNDER_TEST: ${{ matrix.bazel_version }}
+        run: |
+          # hosted-bazel-version-begin
+          set -eu
+          export USE_BAZEL_VERSION="$BAZEL_UNDER_TEST"
+          echo "USE_BAZEL_VERSION=$BAZEL_UNDER_TEST" >> "${GITHUB_ENV:-/dev/null}"
+          got=$(bazel --version | awk '{print $2}')
+          want="${BAZEL_UNDER_TEST%.x}"
+          case "$got" in
+            "$want" | "$want".*) echo "Bazel $got (requested $BAZEL_UNDER_TEST)" ;;
+            *) echo "::error::requested Bazel $BAZEL_UNDER_TEST but bazelisk ran $got"; exit 1 ;;
+          esac
+          # hosted-bazel-version-end
+
+      - name: Test BCR Presubmit Targets
+        shell: bash
+        run: |
+          echo "🎯 BCR Multi-Platform Test"
+          echo "Platform: ${{ matrix.os }}"
+          echo "Bazel: ${{ matrix.bazel_version }}"
+          echo "----------------------------------------"
+
+          # Use the targets from our presubmit.yml
+          if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
+            echo "Testing Windows-compatible targets only"
+            bazel build //examples/basic:hello_component
+            bazel test //test/unit:unit_tests
+          else
+            echo "Testing full target set"
+            bazel build //test_examples/basic:hello_component
+            bazel build //examples/basic:hello_component
+            bazel test //test/integration:basic_component_build_test
+            bazel test //test/unit:unit_tests
+          fi
+
+
+  smoke-tests-macos:
+    name: Smoke Tests
+    # Moved from production-readiness.yml. matrix.runner keeps the job name
+    # "Smoke Tests (macos-latest)" while the hosted macOS arm64 pool is short
+    # (since 2026-11-02; owner 2026-12-03); revert when GitHub recovers.
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        os: [macos-latest]
+        include:
+          - os: macos-latest
+            runner: macos-15-intel
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Bazel
+        uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
+        with:
+          bazelisk-cache: true
+          disk-cache: true
+          repository-cache: true
+
+      - name: Build info
+        run: bazel info
+
+      - name: Run smoke tests
+        run: bazel test //test/smoke:all --test_output=errors
+
+      - name: Validate WebAssembly output
+        run: |
+          bazel build //examples/basic:hello_component
+          find bazel-out -name "*.wasm" -type f | head -5
+
+
+  report:
+    name: Report hosted macOS failures
+    # Non-build job: self-hosted light, fork-guarded. This workflow never runs
+    # on pull_request, so the guard always picks the self-hosted label here.
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
+    needs: [test-macos, bcr-multi-platform-hosted, smoke-tests-macos]
+    if: always()
+    permissions:
+      actions: read
+      issues: write
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # Classifies every other job of this run from the jobs API. A job
+      # cancelled before its first step is a runner no-show, which
+      # needs.*.result cannot tell apart from a cancel mid-run. The block
+      # between the markers runs verbatim in ci-controls.toml
+      # "hosted-report-*" against planted job lists.
+      - name: Classify the hosted jobs of this run
+        id: classify
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SELF: Report hosted macOS failures
+          PROBLEMS: ${{ runner.temp }}/problems.txt
+        run: |
+          JOBS="$RUNNER_TEMP/jobs.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" > "$JOBS" || true
+          # hosted-report-begin
+          # An unreadable, empty or self-only jobs list is an ERROR, never a pass.
+          problems=$(jq -r -s --arg self "$SELF" '
+            [(.[0].jobs // [])[] | select(.name != $self)] as $j
+            | if ($j | length) == 0 then "ERROR: the jobs list of this run is missing or empty"
+              else $j[]
+                | if .conclusion == "success" or .conclusion == "skipped" then empty
+                  elif .conclusion == "cancelled" and ((.steps // []) | length) == 0
+                    then "NO-SHOW: \(.name): cancelled with 0 steps, the hosted runner never started it"
+                  else "\((.conclusion // "unfinished") | ascii_upcase): \(.name)" end
+              end' "$JOBS") \
+            || problems="ERROR: the jobs list of this run could not be read"
+          if [ -n "$problems" ]; then
+            printf '%s\n' "$problems" | tee "${PROBLEMS:-/dev/null}"
+            exit 1
+          fi
+          echo "every hosted macOS job passed"
+          # hosted-report-end
+
+      - name: Open or update the hosted-macos issue
+        if: steps.classify.outcome == 'failure' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROBLEMS: ${{ runner.temp }}/problems.txt
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -eu
+          body="$RUNNER_TEMP/issue.md"
+          {
+            echo "Hosted macOS run on \`${GITHUB_SHA}\` (${GITHUB_EVENT_NAME}): $RUN_URL"
+            echo
+            sed 's/^/- /' "$PROBLEMS"
+          } > "$body"
+          gh label create hosted-macos --color d93f0b \
+            --description "Hosted macOS job red or not started on main" --force
+          n=$(gh issue list --label hosted-macos --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file "$body"
+          else
+            gh issue create --title "Hosted macOS CI red on main" \
+              --label hosted-macos --body-file "$body"
+          fi
+
+      - name: Fail the run on a hosted macOS problem
+        if: steps.classify.outcome == 'failure'
+        run: |
+          cat "$RUNNER_TEMP/problems.txt"
+          exit 1
