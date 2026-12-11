@@ -1,0 +1,19 @@
+# Crate hub `crates_no_std` (MODULE.bazel): wit-bindgen without its `std`
+# feature, for rust_wasm_component_bindgen(no_std = True) (#796). It is a
+# separate hub because Cargo unifies features per package: in `crates` the
+# default features (with `std`) are on, and a no_std component would link std.
+# Keep the version in step with tools/checksum_updater/Cargo.toml.
+[package]
+name = "wit_bindgen_no_std"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# async: wohl's WITs declare `async func` (wohl#141); it needs alloc only.
+# realloc: cabi_realloc for string and list results.
+# macros stays off: export! comes from the CLI's --pub-export-macro output.
+wit-bindgen = { version = "0.63.0", default-features = false, features = ["async", "realloc"] }

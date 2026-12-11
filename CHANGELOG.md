@@ -18,6 +18,10 @@ All notable changes to this project will be documented in this file.
 - "Direct Integration Test" builds wasm-component-examples at the commit pinned in `.github/examples.ref` against this tree (`--override_module`), on every PR and merge-queue commit, on the self-hosted light pool. A non-required job keeps testing the examples repo's main (or a same-name branch) as early warning.
 - On a stale `MODULE.bazel.lock`, "Lockfiles and advisories" now runs `.github/actions/lock-check-bazel` (copied from pulseengine/synth): it uploads the regenerated lock as the `module-bazel-lock` artifact and prints the signed-commit fix. It never pushes. Dependabot covers `tools/checksum_updater`, `tools/ssh_keygen` and `tools/wasm_embed_aot` again.
 
+### Added
+
+- `rust_wasm_component_bindgen(no_std = True)` builds the guest bindings crate `#![no_std]` with `extern crate alloc`, against wit-bindgen 0.63.0 with `std` off (features `async` and `realloc`) from a new `crates_no_std` hub (`tools/wit_bindgen_no_std`). The wrapper defines `cabi_realloc` on `alloc`, which std's wasip2 runtime provides otherwise. The component crate owns `#[panic_handler]` and `#[global_allocator]`; such a component imports no `wasi:*` interface unless its WIT does (#796, for wohl#140). The default is unchanged. `//test/no_std:no_imports_test` (in `//test/p3:all`) checks a sync and an async no_std component, with the std build of the same component as its planted control (it imports 15 `wasi:*` interfaces).
+
 ### Changed
 
 - The file-ops component is kapsel 0.3.0 (was 0.2.0): a Rust build with the same CLI and JSON contract, importing WASI 0.2.12 (needs wasmtime ≥ 46.0.0; the toolchain is 51.0.1). Its registry metadata names `ghcr.io/pulseengine/kapsel`; the download stays the GitHub release asset. The 0.1.0-rc entries are removed from `checksums/tools/file-ops-component.json`.

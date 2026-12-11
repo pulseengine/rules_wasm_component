@@ -51,6 +51,7 @@ updates:
       - /tools/checksum_validator_multi/rust_validator
       - /examples/wac_remote_compose
       - /tools/checksum_updater
+      - /tools/wit_bindgen_no_std
       - /tools/ssh_keygen
       - /tools/wasm_embed_aot
     schedule:

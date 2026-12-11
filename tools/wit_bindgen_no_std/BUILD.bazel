@@ -1,0 +1,6 @@
+"""Manifest of the crates_no_std crate hub (#796)."""
+
+exports_files([
+    "Cargo.lock",
+    "Cargo.toml",
+])
