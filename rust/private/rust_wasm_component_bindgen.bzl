@@ -52,6 +52,39 @@ _wasm_rust_library_bindgen = rule(
     },
 )
 
+# Crate prelude of a no_std guest wrapper (#796). On wasm32-wasip2,
+# wit-bindgen leaves `cabi_realloc` to std's wasip2 runtime, so without std
+# nothing defines it and wasm-component-ld fails with "module does not export
+# a function named `cabi_realloc`". This one mirrors std's, on `alloc` (the
+# component's #[global_allocator]). p1 and unknown targets get it from
+# wit-bindgen itself, hence the cfg.
+_NO_STD_PRELUDE = """#![no_std]
+extern crate alloc;
+
+#[cfg(all(target_family = "wasm", not(any(target_env = "p1", target_env = ""))))]
+#[no_mangle]
+pub unsafe extern "C" fn cabi_realloc(
+    old_ptr: *mut u8,
+    old_len: usize,
+    align: usize,
+    new_len: usize,
+) -> *mut u8 {
+    use alloc::alloc::{alloc, realloc, Layout};
+    let ptr = if old_len == 0 {
+        if new_len == 0 {
+            return align as *mut u8;
+        }
+        alloc(Layout::from_size_align_unchecked(new_len, align))
+    } else {
+        realloc(old_ptr, Layout::from_size_align_unchecked(old_len, align), new_len)
+    };
+    if ptr.is_null() {
+        core::arch::wasm32::unreachable();
+    }
+    ptr
+}
+"""
+
 def _generate_wrapper_impl(ctx):
     """Generate a wrapper that includes both bindings and runtime shim"""
     out_file = ctx.actions.declare_file(ctx.label.name + ".rs")
@@ -78,9 +111,12 @@ def _generate_wrapper_impl(ctx):
 #![allow(clippy::all)]
 #![allow(unused_imports)]
 #![allow(dead_code)]
-
-// Generated bindings follow:
 """
+        if ctx.attr.no_std:
+            # The component crate owns #[panic_handler] and #[global_allocator];
+            # a std wrapper would link std and collide with them (#796).
+            wrapper_content += _NO_STD_PRELUDE
+        wrapper_content += "\n// Generated bindings follow:\n"
         temp_wrapper = ctx.actions.declare_file(ctx.label.name + "_wrapper.rs")
         ctx.actions.write(
             output = temp_wrapper,
@@ -428,6 +464,10 @@ _generate_wrapper = rule(
             default = False,
             doc = "Use wit-bindgen crate runtime instead of embedded stub (required for P3 async)",
         ),
+        "no_std": attr.bool(
+            default = False,
+            doc = "Emit #![no_std] and extern crate alloc (crate runtime only, #796)",
+        ),
     },
     toolchains = ["@rules_wasm_component//toolchains:file_ops_toolchain_type"],
 )
@@ -495,6 +535,7 @@ def rust_wasm_component_bindgen(
         bitflags_dep = "@crates//:bitflags",
         async_interfaces = None,
         host_bindings = True,
+        no_std = False,
         **kwargs):
     """Builds a Rust WebAssembly component with automatic WIT binding generation.
 
@@ -558,6 +599,15 @@ def rust_wasm_component_bindgen(
             binding (#790). The host crate keeps a fallback from #720: if the
             generated code still references async_support, it is generated
             EMPTY with a warning instead of failing the build.
+        no_std: Build the guest bindings crate `#![no_std]` with
+            `extern crate alloc`, against wit-bindgen with its `std` feature
+            off (features `async` and `realloc`, from the `crates_no_std`
+            hub). The component crate must then be `#![no_std]` itself and
+            provide `#[panic_handler]` and `#[global_allocator]`; with std
+            linked nowhere, the component imports no `wasi:*` interface
+            unless its WIT does (#796). Gate the panic handler and allocator
+            on `target_arch = "wasm32"` when `host_bindings` stays True: the
+            host bindings crate is unaffected and uses std.
         **kwargs: Additional arguments passed to rust_wasm_component
     """
 
@@ -620,6 +670,7 @@ def rust_wasm_component_bindgen(
         bindgen = ":" + bindgen_guest_target,
         mode = "guest",
         use_crate_runtime = True,
+        no_std = no_std,
         visibility = ["//visibility:private"],
     )
 
@@ -637,7 +688,12 @@ def rust_wasm_component_bindgen(
     bindings_lib_host = bindings_lib + "_host"
 
     # WASM bindings: wit-bindgen crate for runtime + async_support
-    wasm_bindings_deps = [bitflags_dep, "@crates//:wit-bindgen"]
+    # no_std: wit-bindgen from its own hub with `std` off (#796). Label() so
+    # it resolves in this module for callers in other repositories.
+    if no_std:
+        wasm_bindings_deps = [bitflags_dep, Label("@crates_no_std//:wit-bindgen")]
+    else:
+        wasm_bindings_deps = [bitflags_dep, "@crates//:wit-bindgen"]
 
     # Host bindings: embedded runtime only (no WASM-specific crate deps)
     host_bindings_deps = [bitflags_dep]

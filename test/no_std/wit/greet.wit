@@ -1,0 +1,10 @@
+/// no_std test interface (#796). A string result needs cabi_realloc.
+package nostd:greet@0.1.0;
+
+interface greeting {
+    greet: func(name: string) -> string;
+}
+
+world greeter {
+    export greeting;
+}

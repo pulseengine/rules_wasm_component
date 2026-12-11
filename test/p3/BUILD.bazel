@@ -207,6 +207,8 @@ test_suite(
     ],
 )
 
+# CI runs this suite ("Run P2/P3 WASI Version Tests"). It also carries the
+# no_std bindgen test (#796) so that test gates without a workflow change.
 test_suite(
     name = "all",
     tests = [
@@ -217,5 +219,6 @@ test_suite(
         ":p3_spawn_build_test",
         ":p3_sync_export_build_test",
         ":wasi_p3_wit_build_test",
+        "//test/no_std:no_imports_test",
     ],
 )

@@ -1,0 +1,10 @@
+/// no_std test interface with an async export (#796, wohl#141 shape).
+package nostd:greet-async@0.1.0;
+
+interface greeting {
+    greet: async func(name: string) -> string;
+}
+
+world greeter-async {
+    export greeting;
+}

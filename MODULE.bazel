@@ -454,6 +454,25 @@ crate.from_cargo(
         "x86_64-pc-windows-msvc",
     ],
 )
+
+# wit-bindgen with `std` off, for rust_wasm_component_bindgen(no_std = True)
+# (#796). Its own hub: Cargo unifies features per package, so the `crates`
+# hub's wit-bindgen always has `std`.
+crate.from_cargo(
+    name = "crates_no_std",
+    cargo_lockfile = "//tools/wit_bindgen_no_std:Cargo.lock",
+    manifests = ["//tools/wit_bindgen_no_std:Cargo.toml"],
+    supported_platform_triples = [
+        "wasm32-wasip2",
+        "wasm32-unknown-unknown",
+        "wasm32-wasip1",
+        "x86_64-unknown-linux-gnu",
+        "aarch64-unknown-linux-gnu",
+        "x86_64-apple-darwin",
+        "aarch64-apple-darwin",
+        "x86_64-pc-windows-msvc",
+    ],
+)
 crate.from_cargo(
     name = "wasmsign2_crates",
     manifests = ["@wasmsign2_src//:Cargo.toml"],
@@ -498,7 +517,7 @@ crate.from_cargo(
 #   - wit_bindgen::rt module with correct allocator integration
 # This replaces the previously embedded runtime stubs
 
-use_repo(crate, "crates", "ssh_keygen_crates", "wasm_embed_aot_crates", "wasmsign2_crates")
+use_repo(crate, "crates", "crates_no_std", "ssh_keygen_crates", "wasm_embed_aot_crates", "wasmsign2_crates")
 
 # Modernized WASM tool repositories using git_repository + rules_rust
 wasm_tool_repos = use_extension("//toolchains:extensions.bzl", "wasm_tool_repositories")
