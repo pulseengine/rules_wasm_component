@@ -56,38 +56,8 @@ jobs:
           bazel build //examples/basic:hello_component
           find bazel-out/ -name "*.wasm" -type f | head -5
 
-  smoke-tests:
-    name: Smoke Tests
-    # Hosted, per matrix cell: macOS needs a GitHub-hosted image.
-    # matrix.runner keeps the job name "Smoke Tests (macos-latest)": hosted macOS arm64 pool short since 2026-11-02; owner 2026-12-03: run on macos-15-intel, names unchanged (required contexts bind to them); revert when GitHub recovers.
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      matrix:
-        os: [macos-latest]
-        include:
-          - os: macos-latest
-            runner: macos-15-intel
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Setup Bazel
-        uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
-        with:
-          bazelisk-cache: true
-          disk-cache: true
-          repository-cache: true
-
-      - name: Build info
-        run: bazel info
-
-      - name: Run smoke tests
-        run: bazel test //test/smoke:all --test_output=errors
-
-      - name: Validate WebAssembly output
-        run: |
-          bazel build //examples/basic:hello_component
-          find bazel-out -name "*.wasm" -type f | head -5
+  # Smoke Tests (macos-latest) moved to hosted-macos.yml: push to main,
+  # nightly and dispatch only (owner decision macos-off-gate, 2026-12-10).
 
   security-validation:
     name: Security Validation
@@ -223,7 +193,6 @@ jobs:
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
     needs:
       [
-        smoke-tests,
         smoke-tests-linux,
         security-validation,
         performance-benchmark,
