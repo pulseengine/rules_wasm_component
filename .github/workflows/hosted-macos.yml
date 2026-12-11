@@ -245,9 +245,10 @@ jobs:
 
   report:
     name: Report hosted macOS failures
-    # Non-build job: self-hosted light, fork-guarded. This workflow never runs
-    # on pull_request, so the guard always picks the self-hosted label here.
-    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
+    # Hosted ubuntu, not self-hosted light: both steps below call gh, and the
+    # light runners have no gh. On light, run 48745961519 (main 655952fe)
+    # reported "gh: command not found" and so could not open the issue.
+    runs-on: ubuntu-24.04
     needs: [test-macos, bcr-multi-platform-hosted, smoke-tests-macos]
     if: always()
     permissions:
