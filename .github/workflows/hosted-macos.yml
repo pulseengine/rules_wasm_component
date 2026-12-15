@@ -247,20 +247,21 @@ jobs:
     name: Report hosted macOS failures
     # Non-build job: self-hosted light, fork-guarded. This workflow never runs
     # on pull_request, so the guard always picks the self-hosted label here.
+    # The self-hosted runners have no gh (fleet convention), so both API steps
+    # use curl and jq. With gh, run 49364623389 classified a failed fetch as
+    # an empty jobs list and the issue step exited 127.
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
     needs: [test-macos, bcr-multi-platform-hosted, smoke-tests-macos]
     if: always()
     permissions:
       actions: read
       issues: write
-    env:
-      GH_REPO: ${{ github.repository }}
     steps:
       # Classifies every other job of this run from the jobs API. A job
       # cancelled before its first step is a runner no-show, which
       # needs.*.result cannot tell apart from a cancel mid-run. The block
       # between the markers runs verbatim in ci-controls.toml
-      # "hosted-report-*" against planted job lists.
+      # "hosted-report-*" against planted job lists and an unreachable URL.
       - name: Classify the hosted jobs of this run
         id: classify
         continue-on-error: true
@@ -268,11 +269,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SELF: Report hosted macOS failures
           PROBLEMS: ${{ runner.temp }}/problems.txt
+          JOBS_URL: ${{ github.api_url }}/repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?filter=latest&per_page=100
         run: |
           JOBS="$RUNNER_TEMP/jobs.json"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" > "$JOBS" || true
           # hosted-report-begin
-          # An unreadable, empty or self-only jobs list is an ERROR, never a pass.
+          # A failed fetch is a FETCH-ERROR. An unreadable, empty or self-only
+          # jobs list is an ERROR. Neither is ever a pass. The token goes to
+          # curl in a 0600 header file (printf is a builtin), never in argv,
+          # which other processes on a shared runner host can read.
+          auth=$(mktemp)
+          printf 'Authorization: Bearer %s\n' "${GH_TOKEN:-}" > "$auth"
+          if ! curl -fsSL --retry 3 --max-time 60 -o "$JOBS" -H @"$auth" \
+              -H "Accept: application/vnd.github+json" "$JOBS_URL"; then
+            rm -f "$auth"
+            echo "FETCH-ERROR: the jobs list of this run could not be fetched" \
+              | tee "${PROBLEMS:-/dev/null}"
+            exit 1
+          fi
+          rm -f "$auth"
           problems=$(jq -r -s --arg self "$SELF" '
             [(.[0].jobs // [])[] | select(.name != $self)] as $j
             | if ($j | length) == 0 then "ERROR: the jobs list of this run is missing or empty"
@@ -298,20 +312,39 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -eu
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
+          # Token in a 0600 header file, never in curl's argv (shared hosts).
+          auth=$(mktemp)
+          trap 'rm -f "$auth"' EXIT
+          printf 'Authorization: Bearer %s\n' "$GH_TOKEN" > "$auth"
+          gh_api() {
+            curl -fsSL --retry 3 --max-time 60 -H @"$auth" \
+              -H "Accept: application/vnd.github+json" "$@"
+          }
           body="$RUNNER_TEMP/issue.md"
           {
             echo "Hosted macOS run on \`${GITHUB_SHA}\` (${GITHUB_EVENT_NAME}): $RUN_URL"
             echo
             sed 's/^/- /' "$PROBLEMS"
           } > "$body"
-          gh label create hosted-macos --color d93f0b \
-            --description "Hosted macOS job red or not started on main" --force
-          n=$(gh issue list --label hosted-macos --state open --limit 1 --json number --jq '.[0].number // empty')
+          # 201 creates the label, 422 means it exists; anything else fails.
+          code=$(curl -sS --max-time 60 -o /dev/null -w '%{http_code}' -X POST \
+            -H @"$auth" -H "Accept: application/vnd.github+json" \
+            -d '{"name":"hosted-macos","color":"d93f0b","description":"Hosted macOS job red or not started on main"}' \
+            "$api/labels")
+          case "$code" in
+            201|422) ;;
+            *) echo "::error::creating label hosted-macos returned HTTP $code"; exit 1 ;;
+          esac
+          n=$(gh_api "$api/issues?labels=hosted-macos&state=open&per_page=1" | jq -r '.[0].number // empty')
           if [ -n "$n" ]; then
-            gh issue comment "$n" --body-file "$body"
+            jq -n --rawfile b "$body" '{body: $b}' \
+              | gh_api -X POST --data @- "$api/issues/$n/comments" > /dev/null
+            echo "commented on #$n"
           else
-            gh issue create --title "Hosted macOS CI red on main" \
-              --label hosted-macos --body-file "$body"
+            jq -n --rawfile b "$body" \
+              '{title: "Hosted macOS CI red on main", labels: ["hosted-macos"], body: $b}' \
+              | gh_api -X POST --data @- "$api/issues" | jq -r '"opened #\(.number)"'
           fi
 
       - name: Fail the run on a hosted macOS problem

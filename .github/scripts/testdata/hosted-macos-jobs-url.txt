@@ -1,0 +1,1 @@
+file://@PWD@/.github/scripts/testdata/hosted-macos-jobs.json

@@ -633,6 +633,7 @@ jobs:
           "$PY" .github/scripts/run_ci_controls.py --only hosted-report-failure
           "$PY" .github/scripts/run_ci_controls.py --only hosted-report-no-show
           "$PY" .github/scripts/run_ci_controls.py --only hosted-report-empty
+          "$PY" .github/scripts/run_ci_controls.py --only hosted-report-fetch-error
 
   # rivet's trace must validate on every PR: `rivet validate` failed on main
   # for weeks with nothing to catch it (fixed in #731). rivet is pinned by
