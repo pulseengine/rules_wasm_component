@@ -266,14 +266,14 @@ jobs:
 
       # The Rust 1.100.0 sample component: its wit-component-fixup module runs
       # _initialize as its start function (witness#402) and it runs on the
-      # registered wasmtime 51.0.1 but not on 45.0.1 (ordeal#309).
+      # registered wasmtime 51.0.2 but not on 36.0.25 (ordeal#309).
       - name: Rust 1.100.0 sample component (shape and wasmtime floor)
         run: bazel test --disk_cache=~/.cache/rwc-disk-cache --test_output=errors -- //test/rust_1100:sample_test
 
       - name: Planted control (a rustc 1.97.0 component must fail the 1.100 shape check)
         run: python3 .github/scripts/run_ci_controls.py --only rust-1100-component-shape
 
-      - name: Planted control (wasmtime 45.0.1 must fail to run the 1.100 sample)
+      - name: Planted control (wasmtime 36.0.25 must fail to run the 1.100 sample)
         run: python3 .github/scripts/run_ci_controls.py --only wasmtime-pre46-rejects-1100
 
       - name: Copy the Rust 1.100.0 sample component
