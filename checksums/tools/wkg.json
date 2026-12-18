@@ -34,23 +34,23 @@
       "platforms": {
         "linux_arm64": {
           "sha256": "29153b654dcfe1c99138aa02a1db8a0e2a3494bf0f9234451e6250cf64823904",
-          "url_suffix": "aarch64-unknown-linux-gnu.tar.xz"
+          "url_suffix": "wkg-aarch64-unknown-linux-gnu"
         },
         "darwin_arm64": {
           "sha256": "33aa137ec1e94c7967806e9d3e58bd81c60080905211b1756de134e40a78966b",
-          "url_suffix": "aarch64-apple-darwin.tar.gz"
+          "url_suffix": "wkg-aarch64-apple-darwin"
         },
         "windows_amd64": {
           "sha256": "6af2210639ea1a56435b2891c8fcd695a2a88a2e146a99343b8f1a5621a66974",
-          "url_suffix": "x86_64-pc-windows-gnu.zip"
+          "url_suffix": "wkg-x86_64-pc-windows-gnu"
         },
         "darwin_amd64": {
           "sha256": "e6198d46f2f60a676afde7faa3e50eee05c5d4002493401b5f1d6da52a83ec20",
-          "url_suffix": "x86_64-apple-darwin.tar.gz"
+          "url_suffix": "wkg-x86_64-apple-darwin"
         },
         "linux_amd64": {
           "sha256": "8ab0f7138e1a84616cb0c87c2bd7b7d00a356b63d458be92bad3fbd463aa3e2a",
-          "url_suffix": "x86_64-unknown-linux-gnu.tar.xz"
+          "url_suffix": "wkg-x86_64-unknown-linux-gnu"
         }
       }
     },

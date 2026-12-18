@@ -130,7 +130,7 @@ def _wasm_toolchain_repository_impl(repository_ctx):
 
     # Validate tool compatibility if multiple versions specified
     tools_config = {
-        "wasm-tools": repository_ctx.attr.version,
+        "wasm-tools": version,
     }
     compatibility_warnings = validate_tool_compatibility(tools_config)
     for warning in compatibility_warnings:
@@ -138,7 +138,7 @@ def _wasm_toolchain_repository_impl(repository_ctx):
 
     # Use download strategy for fast, hermetic builds with prebuilt binaries
     if strategy == "download":
-        _setup_downloaded_tools(repository_ctx)
+        _setup_downloaded_tools(repository_ctx, version)
     else:
         fail(format_diagnostic_error(
             "E001",
@@ -310,14 +310,19 @@ echo "Use download strategy or ensure @wrpc_src is properly configured"
 exit 1
 """, executable = True)
 
-def _setup_downloaded_tools(repository_ctx):
-    """Download prebuilt tools from GitHub releases (simple & reliable)"""
+def _setup_downloaded_tools(repository_ctx, version):
+    """Download prebuilt tools from GitHub releases (simple & reliable)
+
+    Args:
+        repository_ctx: Repository context.
+        version: Resolved wasm-tools version (from bundle, attribute or registry).
+    """
 
     platform = tool_registry.detect_platform(repository_ctx)
     print("Setting up tools for platform: {}".format(platform))
 
     # Download individual tools using simple, proven methods
-    _download_wasm_tools(repository_ctx)
+    _download_wasm_tools(repository_ctx, version)
     _download_wac(repository_ctx)
     _download_wit_bindgen(repository_ctx)
 
@@ -432,7 +437,7 @@ def _setup_hybrid_tools_original(repository_ctx):
         repository_ctx.symlink("../wasm_tools_src/bazel-bin/wasm-tools", "wasm-tools")
         print("Using modernized wasm-tools from @wasm_tools_src git repository")
     else:
-        _download_wasm_tools(repository_ctx)
+        _download_wasm_tools(repository_ctx, repository_ctx.attr.version)
 
     # Build or download wac - MODERNIZED: Use git_repository + rules_rust
     if build_wac:
@@ -458,10 +463,9 @@ def _setup_hybrid_tools_original(repository_ctx):
     else:
         _download_wrpc(repository_ctx)
 
-def _download_wasm_tools(repository_ctx):
+def _download_wasm_tools(repository_ctx, version):
     """Download wasm-tools using unified tool registry"""
     platform = tool_registry.detect_platform(repository_ctx)
-    version = repository_ctx.attr.version
 
     # Use unified tool_registry for download - handles URL construction,
     # checksum verification, and archive extraction automatically
