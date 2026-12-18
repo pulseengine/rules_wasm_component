@@ -25,10 +25,9 @@ env:
 jobs:
   test-macos:
     name: Test on macos-latest
-    # GitHub-hosted: smithy fleet is Linux-only. On macos-15-intel because the
-    # hosted macOS arm64 pool is short since 2026-11-02 (owner 2026-12-03).
-    # Revert to macos-latest when GitHub recovers.
-    runs-on: macos-15-intel
+    # GitHub-hosted: smithy fleet is Linux-only. arm64 again since the covalent
+    # layer dropped its own tools for Intel macOS (owner 2026-12-18).
+    runs-on: macos-latest
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -47,10 +46,10 @@ jobs:
 
       - name: Install Bazelisk
         run: |
-          curl -fsSLO https://github.com/bazelbuild/bazelisk/releases/download/v1.30.0/bazelisk-darwin-amd64
-          echo "a0e6468b0c6b812f782d8cbfb05824121f6980c0bd70aaa1774fb8272bb7b2ad  bazelisk-darwin-amd64" | shasum -a 256 -c -
-          chmod +x bazelisk-darwin-amd64
-          sudo mv bazelisk-darwin-amd64 /usr/local/bin/bazel
+          curl -fsSLO https://github.com/bazelbuild/bazelisk/releases/download/v1.30.0/bazelisk-darwin-arm64
+          echo "555d2ff912ccd336d0060bdb5251ef2f62629c6f8fbadb59005a45d5625793ec  bazelisk-darwin-arm64" | shasum -a 256 -c -
+          chmod +x bazelisk-darwin-arm64
+          sudo mv bazelisk-darwin-arm64 /usr/local/bin/bazel
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (branch head 2026-11-20)
@@ -136,10 +135,8 @@ jobs:
   bcr-multi-platform-hosted:
     name: BCR Multi-Platform Test
     # The macOS cells of bcr-compatibility.yml's matrix; the Linux and
-    # Windows cells stay there. matrix.runner, not matrix.os: the hosted macOS
-    # arm64 pool is short since 2026-11-02 (owner 2026-12-03: macos-15-intel,
-    # cell names unchanged); revert when GitHub recovers.
-    runs-on: ${{ matrix.runner }}
+    # Windows cells stay there.
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
 
     strategy:
@@ -151,9 +148,6 @@ jobs:
         # one. Before that step existed, every cell ran .bazelversion (8.2.1).
         # 9.3.3 is what relay and scry pin.
         bazel_version: ["7.x", "8.x", "9.3.3"]
-        include:
-          - os: macos-latest
-            runner: macos-15-intel
 
     steps:
       - name: Checkout Repository
@@ -210,16 +204,11 @@ jobs:
 
   smoke-tests-macos:
     name: Smoke Tests
-    # Moved from production-readiness.yml. matrix.runner keeps the job name
-    # "Smoke Tests (macos-latest)" while the hosted macOS arm64 pool is short
-    # (since 2026-11-02; owner 2026-12-03); revert when GitHub recovers.
-    runs-on: ${{ matrix.runner }}
+    # Moved from production-readiness.yml.
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
         os: [macos-latest]
-        include:
-          - os: macos-latest
-            runner: macos-15-intel
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
