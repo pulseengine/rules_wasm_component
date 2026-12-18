@@ -10,7 +10,7 @@ panic site has no such import. CI uploads the sample as the
 
 Planted controls in //:ci-controls.toml:
   rust-1100-component-shape   the same test on a component built by rustc 1.97.0
-  wasmtime-pre46-rejects-1100 the same test with wasmtime 45.0.1
+  wasmtime-pre46-rejects-1100 the same test with wasmtime 36.0.25
 """
 
 load("@rules_rust//rust:defs.bzl", "rust_test")

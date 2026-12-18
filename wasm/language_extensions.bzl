@@ -68,7 +68,7 @@ load("//wit:defs.bzl", "wasi_wit_dependencies")
 
 _DEFAULT_VERSIONS = {
     "wasm_tools": "1.243.0",
-    "wasmtime": "39.0.1",
+    "wasmtime": "51.0.2",
     "wkg": "0.13.0",
     "tinygo": "0.40.1",
     "wasi_sdk": "29",

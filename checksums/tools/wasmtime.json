@@ -1,7 +1,7 @@
 {
   "tool_name": "wasmtime",
   "github_repo": "bytecodealliance/wasmtime",
-  "latest_version": "51.0.1",
+  "latest_version": "51.0.2",
   "last_checked": "2026-07-30T03:58:33.483311Z",
   "versions": {
     "43.0.1": {
@@ -79,28 +79,28 @@
         }
       }
     },
-    "45.0.1": {
-      "release_date": "2026-06-05",
+    "36.0.25": {
+      "release_date": "2026-12-17",
       "platforms": {
         "linux_arm64": {
-          "sha256": "82450beadb52036e7f04a4e68783fb4ac131921922a5ebf924865b9480c6ddd8",
+          "sha256": "ae1fa1e5ea2c0afe5207c0e653c98029be75359debfeec7326ae5a2080232904",
           "url_suffix": "aarch64-linux.tar.xz"
         },
-        "linux_amd64": {
-          "sha256": "98c697660f052bffe5e56a8f60d1bfc6b113e25c47b58722e65dee6987e68f37",
-          "url_suffix": "x86_64-linux.tar.xz"
-        },
-        "darwin_amd64": {
-          "sha256": "2bfebcdbfa1d52a726b98a2044a2286a9034478183d2cbe0be32d0ece55e119e",
-          "url_suffix": "x86_64-macos.tar.xz"
-        },
         "darwin_arm64": {
-          "sha256": "77eca420f70b5de25e8542bddc5b9328fd35f5f0e868939e1543ea1848f28b4a",
+          "sha256": "8237b74830e4b798be0fd0fb790596df47a5806f205cae05cd92191e94e5b701",
           "url_suffix": "aarch64-macos.tar.xz"
         },
         "windows_amd64": {
-          "sha256": "d2732f264d8d414ab1ed1f508465711723e4a8fd211fec611428acfbc6ccfa6e",
+          "sha256": "ee0291518c343c192eed9c2c3945c08abea55ba9ec57d63c9aa6b062303a60f6",
           "url_suffix": "x86_64-windows.zip"
+        },
+        "linux_amd64": {
+          "sha256": "015f78adfa96295839baf2839b11da86c1eaf6d6941f7eef99d0f99737187b19",
+          "url_suffix": "x86_64-linux.tar.xz"
+        },
+        "darwin_amd64": {
+          "sha256": "feb55ccefadb205a1624a73b32e2d35a70194a9fad1d0e1d3b98a75e9a04b7f6",
+          "url_suffix": "x86_64-macos.tar.xz"
         }
       }
     },
@@ -150,6 +150,31 @@
         },
         "darwin_amd64": {
           "sha256": "9b75dbed0903ee5f15f885b4e9e0bd2ed07578f901ae31c9bb0263c38438f615",
+          "url_suffix": "x86_64-macos.tar.xz"
+        }
+      }
+    },
+    "51.0.2": {
+      "release_date": "2026-12-17",
+      "platforms": {
+        "linux_arm64": {
+          "sha256": "fdf4d72d805860fe370c1f97d4ff92558525f817a58d0f0020add8479bc6f875",
+          "url_suffix": "aarch64-linux.tar.xz"
+        },
+        "darwin_arm64": {
+          "sha256": "69412c86047507c7d450f50e225f2ef5225b1b6488243e028d82e20a7445e601",
+          "url_suffix": "aarch64-macos.tar.xz"
+        },
+        "windows_amd64": {
+          "sha256": "a6f7ecb37e22c52475e2a42577cb3b6ddc6ed5e87647db59a871f18ecb5675bf",
+          "url_suffix": "x86_64-windows.zip"
+        },
+        "linux_amd64": {
+          "sha256": "e612cc8230a5c48671944e35d5f49ebe485c4280ab5caed201ec52b6e5f6ebfe",
+          "url_suffix": "x86_64-linux.tar.xz"
+        },
+        "darwin_amd64": {
+          "sha256": "510bc1f89269edaeac11f2d030cc90fe72775f8a854eb0b80ac3f82823390d5e",
           "url_suffix": "x86_64-macos.tar.xz"
         }
       }

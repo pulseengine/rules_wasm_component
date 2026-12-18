@@ -1,5 +1,5 @@
 """Planted control wasmtime-pre46-rejects-1100: the Rust 1.100.0 sample must
-not run on wasmtime 45.0.1, which cannot link wasi:cli/exit exit-with-code
+not run on wasmtime 36.0.25, which cannot link wasi:cli/exit exit-with-code
 (ordeal#309). @wasmtime_pre46_toolchain is a dev-only registration in
 MODULE.bazel that nothing else references.
 """
