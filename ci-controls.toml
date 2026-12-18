@@ -122,7 +122,7 @@ expect = "fail"
 stderr_or_stdout_matches = "content changed after attestation"
 
 # Run by "Direct Integration Test" (Integration Examples workflow), which
-# runs the install snippet itself. The plant replaces the wasmtime 51.0.1
+# runs the install snippet itself. The plant replaces the wasmtime 51.0.1 and 51.0.2
 # linux_amd64 sha256 with zeros; the pinned install must refuse the archive.
 [[control]]
 id     = "wasmtime-install-wrong-sha"
@@ -156,7 +156,7 @@ expect = "fail"
 stderr_or_stdout_matches = "wit-component-fixup does not run an imported _initialize"
 
 # Run by "Test on ubuntu-24.04". The plant runs the Rust 1.100 sample on
-# wasmtime 45.0.1, which must fail to link exit-with-code (ordeal#309).
+# wasmtime 36.0.25, which must fail to link exit-with-code (ordeal#309).
 [[control]]
 id     = "wasmtime-pre46-rejects-1100"
 check  = "Test on ubuntu-24.04"

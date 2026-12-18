@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### ⚠️ Toolchain
 
+- Security: the registered and default wasmtime is 51.0.2 (was 51.0.1). It fixes RUSTSEC-2026-0691, -0692 and -0693. `latest_version` in `checksums/tools/wasmtime.json`, `TOOL_VERSIONS`, `P3_TOOL_VERSIONS`, the wasm-tools 1.246.2 compatibility list and the `rust_wasm` extension default (was 39.0.1) all name 51.0.2. 51.0.1 stays in the checksums file until the Direct Integration Test pin moves. The planted control `wasmtime-pre46-rejects-1100` uses 36.0.25 (patched, still below the 46.0.0 floor) instead of 45.0.1, and 45.0.1 is gone from the checksums file.
 - Security: the registered wasmtime is 51.0.1 (was 50.0.3). It fixes RUSTSEC-2026-0633, -0634, -0636 to -0643, -0645, -0646 and -0648. 50.0.3 stays in `checksums/tools/wasmtime.json` until the Direct Integration Test pin moves.
 - Rust 1.100.0 is the registered toolchain (was 1.97.0), and CI installs exact 1.100.0.
 - Rust 1.100 wasip2 components require wasmtime ≥ 46.0.0 (ordeal#309). The wasmtime compatibility list for wasm-tools 1.246.2 now holds only 51.0.1.

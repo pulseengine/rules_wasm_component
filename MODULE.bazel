@@ -251,20 +251,20 @@ wasmtime = use_extension("//wasm:extensions.bzl", "wasmtime")
 wasmtime.register(
     name = "wasmtime",
     strategy = "download",
-    version = "51.0.1",
+    version = "51.0.2",
 )
 use_repo(wasmtime, "wasmtime_toolchain")
 
 register_toolchains("@wasmtime_toolchain//:wasmtime_toolchain")
 
-# wasmtime 45.0.1, below the >= 46.0.0 floor that Rust 1.100 wasip2 components
+# wasmtime 36.0.25, below the >= 46.0.0 floor that Rust 1.100 wasip2 components
 # need (ordeal#309). Only the planted control wasmtime-pre46-rejects-1100
 # references it; it is never registered as a toolchain.
 wasmtime_dev = use_extension("//wasm:extensions.bzl", "wasmtime", dev_dependency = True)
 wasmtime_dev.register(
     name = "wasmtime_pre46",
     strategy = "download",
-    version = "45.0.1",
+    version = "36.0.25",
 )
 use_repo(wasmtime_dev, "wasmtime_pre46_toolchain")
 
