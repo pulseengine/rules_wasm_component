@@ -27,6 +27,7 @@ load(
     "wac_compose_test",
     "wit_library_test",
 )
+load(":wasmtime_advisory_tests.bzl", "advisory_test_suite", "precompiled_version_test")
 
 package(default_testonly = True)
 
@@ -184,12 +185,22 @@ test_suite(
     ],
 )
 
+# Wasmtime advisory warning, and the version that AOT outputs report
+advisory_test_suite(name = "wasmtime_advisory_tests")
+
+precompiled_version_test(
+    name = "precompiled_version_test",
+    target_under_test = "//examples/aot_test:hello_aot",
+)
+
 # All unit tests combined
 test_suite(
     name = "unit_tests",
     tests = [
         ":action_tests",
+        ":precompiled_version_test",
         ":provider_tests",
+        ":wasmtime_advisory_tests",
     ],
     visibility = ["//visibility:public"],
 )

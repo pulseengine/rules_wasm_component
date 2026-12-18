@@ -15,7 +15,7 @@ Enterprise/Air-Gap Support:
     The registry respects these environment variables for enterprise deployments:
 
     BAZEL_WASM_OFFLINE=1
-        Use vendored files from third_party/toolchains/ (must run vendor workflow first)
+        Use vendored files from third_party/toolchains/ (copy the release files there first)
 
     BAZEL_WASM_VENDOR_DIR=/path/to/vendor
         Use custom vendor directory (e.g., NFS mount for shared cache)
@@ -28,10 +28,8 @@ Enterprise/Air-Gap Support:
         common --repo_env=BAZEL_WASM_VENDOR_DIR=/mnt/shared/wasm-tools
         common --repo_env=BAZEL_NPM_REGISTRY=https://npm.company.com
 
-    Vendor workflow (run once by IT):
-        bazel fetch @vendored_toolchains//...
-        bazel run @vendored_toolchains//:export_to_third_party
-        rsync -av third_party/toolchains/ /mnt/shared/wasm-tools/
+    Filling a vendor directory or mirror, and what is checked against a sha256:
+        see //tools/vendor:README.md
 """
 
 load("//checksums:registry.bzl", "get_github_repo", "get_tool_checksum", "get_tool_info")

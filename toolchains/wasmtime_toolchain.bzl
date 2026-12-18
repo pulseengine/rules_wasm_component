@@ -3,12 +3,14 @@
 load("//checksums:registry.bzl", "get_latest_version")
 load("//toolchains:bundle.bzl", "get_version_for_tool", "log_bundle_usage")
 load("//toolchains:tool_registry.bzl", "tool_registry")
+load("//toolchains:wasmtime_advisories.bzl", "wasmtime_advisory_warning")
 
 def _wasmtime_toolchain_impl(ctx):
     """Implementation of wasmtime_toolchain rule"""
 
     toolchain_info = platform_common.ToolchainInfo(
         wasmtime = ctx.file.wasmtime,
+        version = ctx.attr.version,
     )
 
     return [toolchain_info]
@@ -21,6 +23,9 @@ wasmtime_toolchain = rule(
             executable = True,
             cfg = "exec",
             doc = "wasmtime binary",
+        ),
+        "version": attr.string(
+            doc = "Version of the wasmtime binary, reported by AOT outputs. Empty if unknown.",
         ),
     },
     doc = "Declares a Wasmtime WebAssembly runtime toolchain",
@@ -56,6 +61,11 @@ def _wasmtime_repository_impl(repository_ctx):
         strategy,
     ))
 
+    advisory_warning = wasmtime_advisory_warning(version)
+    if advisory_warning:
+        # buildifier: disable=print
+        print(advisory_warning)
+
     if strategy == "download":
         # Use unified tool registry for download
         tool_registry.download(repository_ctx, "wasmtime", version, platform, output_name = "wasmtime")
@@ -71,6 +81,7 @@ package(default_visibility = ["//visibility:public"])
 
 wasmtime_toolchain(
     name = "wasmtime_toolchain_impl",
+    version = "%s",
     wasmtime = ":wasmtime",
 )
 
@@ -81,7 +92,7 @@ toolchain(
     toolchain = ":wasmtime_toolchain_impl",
     toolchain_type = "@rules_wasm_component//toolchains:wasmtime_toolchain_type",
 )
-''')
+''' % version)
 
 wasmtime_repository = repository_rule(
     implementation = _wasmtime_repository_impl,

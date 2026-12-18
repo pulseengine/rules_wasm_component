@@ -10,7 +10,7 @@ def secure_download_tool(ctx, tool_name, version, platform):
     - BAZEL_WASM_OFFLINE: Use vendored files from third_party/ instead of downloading
 
     Offline mode workflow:
-    1. Vendor toolchains: bazel run @vendored_toolchains//:export_to_third_party
+    1. Copy the release files to third_party/toolchains/ (see //tools/vendor:README.md)
     2. Set environment: export BAZEL_WASM_OFFLINE=1
     3. Build uses vendored files instead of downloading
     """
@@ -45,7 +45,7 @@ def secure_download_tool(ctx, tool_name, version, platform):
             ctx.symlink(vendored_path, tool_name)
             return None  # No download needed
         else:
-            fail("OFFLINE MODE: Vendored toolchain not found at {}\nRun 'bazel run @vendored_toolchains//:export_to_third_party' to vendor toolchains first.".format(vendored_path))
+            fail("OFFLINE MODE: Vendored toolchain not found at {}\nCopy the release files there first; see //tools/vendor:README.md.".format(vendored_path))
 
     # Online mode: download from mirror
     # Get mirror configuration from environment (enterprise support)

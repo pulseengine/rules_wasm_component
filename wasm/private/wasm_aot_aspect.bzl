@@ -42,9 +42,6 @@ wasm_aot_aspect = aspect(
         "_aot_target_triple": attr.string(
             default = "",
         ),
-        "_wasmtime_version": attr.string(
-            default = "35.0.0",
-        ),
     },
     toolchains = ["@rules_wasm_component//toolchains:wasmtime_toolchain_type"],
     doc = """

@@ -77,7 +77,7 @@ def _wasm_precompile_impl(ctx):
     args.add(cwasm_file)
 
     # Create version info for cache key stability
-    wasmtime_version = ctx.attr._wasmtime_version
+    wasmtime_version = wasmtime_toolchain.version or "unknown"
     target_arch = ctx.attr.target_triple or "host"
 
     # Run Wasmtime compilation
@@ -167,9 +167,6 @@ wasm_precompile = rule(
         "target_triple": attr.string(
             doc = "Target triple for cross-compilation (e.g., x86_64-unknown-linux-gnu)",
         ),
-        "_wasmtime_version": attr.string(
-            default = "35.0.0",  # Should match toolchain version
-        ),
     },
     toolchains = ["@rules_wasm_component//toolchains:wasmtime_toolchain_type"],
     doc = """
@@ -248,7 +245,7 @@ def _wasm_precompile_multi_impl(ctx):
     # Get Wasmtime toolchain
     wasmtime_toolchain = ctx.toolchains["@rules_wasm_component//toolchains:wasmtime_toolchain_type"]
     wasmtime = wasmtime_toolchain.wasmtime
-    wasmtime_version = ctx.attr._wasmtime_version
+    wasmtime_version = wasmtime_toolchain.version or "unknown"
 
     # Output files for each target
     output_files = []
@@ -370,9 +367,6 @@ wasm_precompile_multi = rule(
         "strip_symbols": attr.bool(
             default = True,
             doc = "Strip symbol tables to reduce size (saves ~25%)",
-        ),
-        "_wasmtime_version": attr.string(
-            default = "35.0.0",  # Should match toolchain version
         ),
     },
     toolchains = ["@rules_wasm_component//toolchains:wasmtime_toolchain_type"],
