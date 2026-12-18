@@ -34,6 +34,8 @@ For single-binary tools the line starts with `Error in download`.
 - Rust 1.100.0 is the registered toolchain (was 1.97.0), and CI installs exact 1.100.0.
 - Rust 1.100 wasip2 components require wasmtime ≥ 46.0.0 (ordeal#309). The wasmtime compatibility list for wasm-tools 1.246.2 now holds only 51.0.1.
 
+- Removed the unused crate hub `wasmsign2_crates`, the repository `wasmsign2_src` and `toolchains/BUILD.wasmsign2` (#802). The hub had no committed Cargo.lock, so each regeneration of a consumer's `MODULE.bazel.lock` picked up new crate patch releases. `wasm_sign`, `wasm_verify` and `wasm_keygen` use their own signing component and are unchanged.
+
 ### CI
 
 - Hosted macOS jobs are required nowhere and no longer run on pull requests or in the merge queue (owner decision macos-off-gate, 2026-12-10). "Test on macos-latest", the macOS cells of "BCR Multi-Platform Test" (7.x, 8.x, 9.3.3) and "Smoke Tests (macos-latest)" moved to `.github/workflows/hosted-macos.yml`, which runs on push to main, nightly at 03:00 UTC and on dispatch. Its job "Report hosted macOS failures" reads the run's jobs from the API and opens or comments on one `hosted-macos` issue when a macOS job fails or is cancelled before its first step (runner no-show). The report job runs on self-hosted `light` and calls the API with curl and jq, because those runners have no gh (run 49364623389 read a failed `gh api` fetch as an empty jobs list). A failed fetch fails as `FETCH-ERROR`. Planted controls `hosted-report-failure`, `hosted-report-no-show`, `hosted-report-empty` and `hosted-report-fetch-error` (unreachable API) run in the fork-guard job. "Integration Tests" and "Release" no longer wait for macOS. Hosted Windows is unchanged and stays required.
