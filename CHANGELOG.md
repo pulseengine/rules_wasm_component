@@ -4,10 +4,24 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### ⚠️ Vendored tool files that differ from the release are refused
+
+`BAZEL_WASM_OFFLINE` and `BAZEL_WASM_VENDOR_DIR` now check every vendored file against the sha256 in `checksums/tools/`. Single-binary tools such as wkg used to be linked unchecked. If a file differs, the build stops with:
+
+```
+Error in download_and_extract: java.io.IOException: Error downloading [file:<your file>] to <path>: Checksum was <actual> but wanted <expected>
+```
+
+For single-binary tools the line starts with `Error in download`.
+
+- **If you did not change the file:** replace it with the original release file.
+- **If you patched it on purpose:** put the original release file back, and register your patched binary as its own toolchain. `tools/vendor/README.md` has an example. Registering it is not enough while the patched file is still in the vendor directory: Bazel fetches the default tool as well and refuses it.
+
 ### ⚠️ Toolchain
 
 - Selecting a wasmtime version affected by RUSTSEC-2026-0691, -0692 or -0693 prints a warning that names the advisories and 51.0.2 as the fix. It does not fail the build.
 - Removed: `vendor_all_toolchains` and `vendor_export_action` in `//tools/vendor`. `vendor_all_toolchains` fails today with a missing-argument error before it downloads anything.
+- Fixed: `BAZEL_WASM_OFFLINE` and `BAZEL_WASM_VENDOR_DIR` work for tools released as archives, such as wasmtime and wasm-tools. They failed with `extract() got unexpected keyword argument 'type'`.
 - Removed: the wasmtime 35.0.0 source pin in `tools-builder`. Nothing built it, and Bazel rejects the extension that declares it.
 - Fixed: AOT outputs report the version of the registered wasmtime in `WasmPrecompiledInfo.wasmtime_version` and in progress messages. They always reported 35.0.0. A `wasmtime_toolchain` declared without `version` reports `unknown`.
 - Security: four toolchain bundles move to wasmtime 51.0.2 (RUSTSEC-2026-0691, -0692, -0693). `stable-2025-12` downloaded an affected wasmtime (39.0.1) by default: `wasm_component_bundle.configure()` uses it when no bundle is named. If you use one of these bundles, your tool versions change.

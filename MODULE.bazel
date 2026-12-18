@@ -268,6 +268,14 @@ wasmtime_dev.register(
 )
 use_repo(wasmtime_dev, "wasmtime_pre46_toolchain")
 
+# Genuine and planted vendored tool files for //test/unit:vendored_files_tests.
+vendored_files_repo = use_repo_rule("//test/unit:vendored_files_repo.bzl", "vendored_files_repo")
+
+vendored_files_repo(
+    name = "vendored_files_test",
+    dev_dependency = True,
+)
+
 # C++ WebAssembly components with WASI SDK
 cpp_component = use_extension("//wasm:extensions.bzl", "cpp_component")
 cpp_component.register(

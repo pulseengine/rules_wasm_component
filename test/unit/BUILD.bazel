@@ -27,6 +27,7 @@ load(
     "wac_compose_test",
     "wit_library_test",
 )
+load(":vendored_files_tests.bzl", "vendored_files_test_suite")
 load(":wasmtime_advisory_tests.bzl", "advisory_test_suite", "precompiled_version_test")
 
 package(default_testonly = True)
@@ -193,6 +194,9 @@ precompiled_version_test(
     target_under_test = "//examples/aot_test:hello_aot",
 )
 
+# Vendored tool files must match our sha256 (genuine archive, planted fakes)
+vendored_files_test_suite(name = "vendored_files_tests")
+
 # All unit tests combined
 test_suite(
     name = "unit_tests",
@@ -200,6 +204,7 @@ test_suite(
         ":action_tests",
         ":precompiled_version_test",
         ":provider_tests",
+        ":vendored_files_tests",
         ":wasmtime_advisory_tests",
     ],
     visibility = ["//visibility:public"],

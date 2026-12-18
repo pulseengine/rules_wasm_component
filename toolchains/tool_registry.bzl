@@ -398,63 +398,41 @@ def _download_tool(repository_ctx, tool_name, version, platform = None, output_n
     extract_dir = output_dir if output_dir else "."
 
     if source.type == "local":
-        # Use vendored files - symlink or extract from local path
-        print("Using local vendored {} from: {}".format(tool_name, source.path))
-
-        if is_binary:
-            binary_name = output_name or tool_info.get("binary_name", tool_name)
-            if output_dir:
-                binary_path = "{}/{}".format(output_dir, binary_name)
-            else:
-                binary_path = binary_name
-            repository_ctx.symlink(source.path, binary_path)
-
-            # Make executable
-            repository_ctx.execute(["chmod", "+x", binary_path])
-            return {
-                "binary_path": binary_path,
-                "extract_dir": extract_dir,
-                "tool_info": tool_info,
-            }
-        else:
-            # Extract from local archive (no checksum needed - already verified during vendor)
-            repository_ctx.extract(
-                source.path,
-                output = output_dir if output_dir else "",
-                type = archive_type,
-                stripPrefix = strip_prefix,
-            )
+        # A file:// URL, so that vendored files get the same sha256 check as
+        # downloads. Windows paths ("C:/...") need a third slash.
+        local_path = source.path.replace("\\", "/").replace(" ", "%20")
+        actual_url = "file://{}{}".format("" if local_path.startswith("/") else "/", local_path)
     else:
-        # Download from URL (mirror or default)
+        # Mirror or default URL
         actual_url = source.url
-        print("Downloading {} {} for {} from: {}".format(tool_name, version, platform, actual_url))
+    print("Downloading {} {} for {} from: {}".format(tool_name, version, platform, actual_url))
 
-        if is_binary:
-            # Direct binary download
-            binary_name = output_name or tool_info.get("binary_name", tool_name)
-            if output_dir:
-                binary_path = "{}/{}".format(output_dir, binary_name)
-            else:
-                binary_path = binary_name
-            repository_ctx.download(
-                url = actual_url,
-                output = binary_path,
-                sha256 = checksum,
-                executable = True,
-            )
-            return {
-                "binary_path": binary_path,
-                "extract_dir": extract_dir,
-                "tool_info": tool_info,
-            }
-
-        repository_ctx.download_and_extract(
+    if is_binary:
+        # Direct binary download
+        binary_name = output_name or tool_info.get("binary_name", tool_name)
+        if output_dir:
+            binary_path = "{}/{}".format(output_dir, binary_name)
+        else:
+            binary_path = binary_name
+        repository_ctx.download(
             url = actual_url,
-            output = output_dir if output_dir else "",
+            output = binary_path,
             sha256 = checksum,
-            type = archive_type,
-            stripPrefix = strip_prefix,
+            executable = True,
         )
+        return {
+            "binary_path": binary_path,
+            "extract_dir": extract_dir,
+            "tool_info": tool_info,
+        }
+
+    repository_ctx.download_and_extract(
+        url = actual_url,
+        output = output_dir if output_dir else "",
+        sha256 = checksum,
+        type = archive_type,
+        stripPrefix = strip_prefix,
+    )
 
     # Find the binary after extraction
     binary_path = _find_binary_after_extract(repository_ctx, tool_name, version, platform, tool_info, output_name, output_dir)
