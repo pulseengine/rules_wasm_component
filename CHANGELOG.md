@@ -23,6 +23,7 @@ For single-binary tools the line starts with `Error in download`.
 
 ### ⚠️ Toolchain
 
+- Fixed: `rust_wasm_component_bindgen` works in modules that have no `@crates` repository. Analysis failed with `No repository visible as '@crates'`, because two labels in the macro resolved in the calling module. `use_repo(crate, "crates")` and `bitflags_dep` are no longer needed for this. If your own crate hub is named `crates`, the bindings now use the bitflags and wit-bindgen of rules_wasm_component instead of yours; `bitflags_dep` still selects your bitflags. `test/external_module` builds a component from a separate module in CI.
 - Selecting a wasmtime version affected by RUSTSEC-2026-0691, -0692 or -0693 prints a warning that names the advisories and 51.0.2 as the fix. It does not fail the build.
 - Removed: `vendor_all_toolchains` and `vendor_export_action` in `//tools/vendor`. `vendor_all_toolchains` fails today with a missing-argument error before it downloads anything.
 - Fixed: `BAZEL_WASM_OFFLINE` and `BAZEL_WASM_VENDOR_DIR` work for tools released as archives, such as wasmtime and wasm-tools. They failed with `extract() got unexpected keyword argument 'type'`.

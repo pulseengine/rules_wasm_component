@@ -77,6 +77,17 @@ plant  = "ci-controls/varve-layer-unavailable"
 expect = "fail"
 stderr_or_stdout_matches = "source has no layer matching"
 
+# Run by "Test on ubuntu-24.04". test/external_module is its own module, like a
+# consumer. The plant names @crates with a plain string there, which is what a
+# macro of ours does when it leaves out Label(); analysis must fail.
+[[control]]
+id     = "external-module-crates-string"
+check  = "Test on ubuntu-24.04"
+run    = "sh -c 'cd test/external_module && bazel --max_idle_secs=5 build --nobuild //...'"
+plant  = "ci-controls/external-module-crates-string"
+expect = "fail"
+stderr_or_stdout_matches = "No repository visible as '@crates'"
+
 # Run by "Test on ubuntu-24.04". The plant builds the file_ops integration
 # test's workspace with a misspelled operation type; the file_ops wrapper must
 # fail the action instead of skipping the operation (#775).

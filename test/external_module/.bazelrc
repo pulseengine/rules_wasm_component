@@ -1,0 +1,4 @@
+common --enable_bzlmod
+# The lock would change with every .bzl file of rules_wasm_component.
+common --lockfile_mode=off
+test --test_output=errors

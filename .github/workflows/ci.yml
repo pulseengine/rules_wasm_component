@@ -227,6 +227,15 @@ jobs:
       - name: Planted control (wit_from_component must reject a core module)
         run: python3 .github/scripts/run_ci_controls.py --only component-import-core-module
 
+      # test/external_module is a separate module, like a consumer's repository:
+      # the only place where a label that resolves only in this one shows up.
+      - name: Build and validate a component from an outside module
+        working-directory: test/external_module
+        run: bazel test --disk_cache=~/.cache/rwc-disk-cache -- //...
+
+      - name: Planted control (an "@crates" string in the outside module must fail)
+        run: python3 .github/scripts/run_ci_controls.py --only external-module-crates-string
+
       # rivet: verifies FEAT-004
       # Every varve-carried tool must resolve from the varve layer, not the
       # per-tool fallback (registration order in MODULE.bazel decides).
