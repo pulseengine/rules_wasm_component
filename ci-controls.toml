@@ -45,6 +45,16 @@ plant  = "ci-controls/rivet-invalid-artifact"
 expect = "fail"
 stderr_or_stdout_matches = "LS-099"
 
+# Run by "Rivet validate". Text after a closing quote is invalid YAML; rivet
+# 0.42.2 dropped it and passed (pulseengine/rivet#1246).
+[[control]]
+id     = "rivet-truncated-value"
+check  = "Rivet validate"
+run    = "rivet validate"
+plant  = "ci-controls/rivet-truncated-value"
+expect = "fail"
+stderr_or_stdout_matches = "text after a closing quote"
+
 # Run by "Test on ubuntu-24.04" after its tests (that job has Bazel and a warm
 # disk cache). The plant adopts an empty core wasm module in place of the
 # component; component_import_test (wit_from_component, FEAT-003) must fail.
