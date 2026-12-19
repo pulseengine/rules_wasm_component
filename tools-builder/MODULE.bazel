@@ -37,12 +37,10 @@ git_repos = use_extension("//toolchains:builder_extensions.bzl", "git_repos")
 git_repos.wasm_tools(tag = "v1.235.0")
 git_repos.wit_bindgen(tag = "v0.43.0")
 git_repos.wac(tag = "v0.7.0")
-git_repos.wasmtime(tag = "v35.0.0")
 use_repo(
     git_repos,
     "wac_src",
     "wasm_tools_src",
-    "wasmtime_src",
     "wit_bindgen_src",
 )
 

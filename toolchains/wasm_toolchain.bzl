@@ -558,8 +558,7 @@ def _download_wasmsign2(repository_ctx):
     repository_ctx.file("wasmsign2", """#!/bin/bash
 # wasmsign2 is not included in prebuilt binary downloads
 echo "wasmsign2: Not available in download strategy" >&2
-echo "WebAssembly component signing requires building wasmsign2 from source" >&2
-echo "For signing functionality, use @wasmsign2_src from git_repository" >&2
+echo "To sign components in Bazel, use the wasm_sign rule from //wasm:defs.bzl" >&2
 exit 1
 """, executable = True)
 

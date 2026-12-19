@@ -268,6 +268,14 @@ wasmtime_dev.register(
 )
 use_repo(wasmtime_dev, "wasmtime_pre46_toolchain")
 
+# Genuine and planted vendored tool files for //test/unit:vendored_files_tests.
+vendored_files_repo = use_repo_rule("//test/unit:vendored_files_repo.bzl", "vendored_files_repo")
+
+vendored_files_repo(
+    name = "vendored_files_test",
+    dev_dependency = True,
+)
+
 # C++ WebAssembly components with WASI SDK
 cpp_component = use_extension("//wasm:extensions.bzl", "cpp_component")
 cpp_component.register(
@@ -474,16 +482,6 @@ crate.from_cargo(
     ],
 )
 crate.from_cargo(
-    name = "wasmsign2_crates",
-    manifests = ["@wasmsign2_src//:Cargo.toml"],
-    supported_platform_triples = [
-        "x86_64-unknown-linux-gnu",
-        "aarch64-unknown-linux-gnu",  # BCR environment ARM64 Linux
-        "aarch64-apple-darwin",
-        "x86_64-pc-windows-msvc",
-    ],
-)
-crate.from_cargo(
     name = "ssh_keygen_crates",
     cargo_lockfile = "//tools/ssh_keygen:Cargo.lock",
     manifests = ["//tools/ssh_keygen:Cargo.toml"],
@@ -517,7 +515,7 @@ crate.from_cargo(
 #   - wit_bindgen::rt module with correct allocator integration
 # This replaces the previously embedded runtime stubs
 
-use_repo(crate, "crates", "crates_no_std", "ssh_keygen_crates", "wasm_embed_aot_crates", "wasmsign2_crates")
+use_repo(crate, "crates", "crates_no_std", "ssh_keygen_crates", "wasm_embed_aot_crates")
 
 # Modernized WASM tool repositories using git_repository + rules_rust
 wasm_tool_repos = use_extension("//toolchains:extensions.bzl", "wasm_tool_repositories")
@@ -525,7 +523,6 @@ use_repo(
     wasm_tool_repos,
     "wac_src",
     "wasm_tools_src",
-    "wasmsign2_src",
     "wit_bindgen_src",
     "wrpc_src",
 )

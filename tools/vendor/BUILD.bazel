@@ -1,10 +1,5 @@
-"""Toolchain vendoring infrastructure"""
+"""Documentation for building from mirrored or vendored tool downloads"""
 
 package(default_visibility = ["//visibility:public"])
 
-# Vendoring rules and documentation
-exports_files([
-    "vendor_toolchains.bzl",
-    "defs.bzl",
-    "README.md",
-])
+exports_files(["README.md"])

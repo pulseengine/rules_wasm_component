@@ -221,6 +221,13 @@ bzl_library(
     ],
 )
 
+# Bzl library for the wasmtime security advisory ranges
+bzl_library(
+    name = "wasmtime_advisories",
+    srcs = ["wasmtime_advisories.bzl"],
+    visibility = ["//visibility:public"],
+)
+
 # Bzl library for Wasmtime runtime toolchain implementation
 bzl_library(
     name = "wasmtime_toolchain",
@@ -229,6 +236,7 @@ bzl_library(
     deps = [
         ":diagnostics",
         ":tool_cache",
+        ":wasmtime_advisories",
         "//checksums:registry",
     ],
 )

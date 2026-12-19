@@ -47,13 +47,6 @@ def wasm_tool_suite(name, platforms, tools):
                     rust_target = platform_info["rust_target"],
                     suffix = platform_info["suffix"],
                 )
-            elif tool == "wasmtime":
-                _build_wasmtime(
-                    name = target_name,
-                    platform = platform,
-                    rust_target = platform_info["rust_target"],
-                    suffix = platform_info["suffix"],
-                )
 
             all_targets.append(target_name)
 
@@ -93,16 +86,5 @@ def _build_wac(name, platform, rust_target, suffix):
         deps = ["@wac_src//:wac_lib"],
         platform = platform,
         crate_name = "wac",
-        edition = "2021",
-    )
-
-def _build_wasmtime(name, platform, rust_target, suffix):
-    """Build wasmtime for a specific platform"""
-    rust_binary(
-        name = name,
-        srcs = ["@wasmtime_src//:src/main.rs"],
-        deps = ["@wasmtime_src//:wasmtime_lib"],
-        platform = platform,
-        crate_name = "wasmtime",
         edition = "2021",
     )

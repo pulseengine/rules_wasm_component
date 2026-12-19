@@ -36,15 +36,6 @@ def _git_repos_impl(module_ctx):
                 )
                 repos_created["wac_src"] = True
 
-        for call in mod.tags.wasmtime:
-            if "wasmtime_src" not in repos_created:
-                module_ctx.download_and_extract(
-                    name = "wasmtime_src",
-                    url = "https://github.com/bytecodealliance/wasmtime/archive/refs/tags/{}.tar.gz".format(call.tag),
-                    strip_prefix = "wasmtime-{}".format(call.tag.lstrip("v")),
-                )
-                repos_created["wasmtime_src"] = True
-
 # Tag schemas for each tool
 _wasm_tools_tag = tag_class(attrs = {
     "tag": attr.string(mandatory = True),
@@ -58,10 +49,6 @@ _wac_tag = tag_class(attrs = {
     "tag": attr.string(mandatory = True),
 })
 
-_wasmtime_tag = tag_class(attrs = {
-    "tag": attr.string(mandatory = True),
-})
-
 # Extension definition
 git_repos = module_extension(
     implementation = _git_repos_impl,
@@ -69,6 +56,5 @@ git_repos = module_extension(
         "wasm_tools": _wasm_tools_tag,
         "wit_bindgen": _wit_bindgen_tag,
         "wac": _wac_tag,
-        "wasmtime": _wasmtime_tag,
     },
 )

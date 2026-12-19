@@ -66,14 +66,6 @@ def register_wasm_tool_repositories(bundle = None):
 
     # Note: wizer removed - now part of wasmtime v39.0.0+, use `wasmtime wizer` subcommand
 
-    # wasmsign2: WebAssembly component signing tool
-    git_repository(
-        name = "wasmsign2_src",
-        remote = "https://github.com/wasm-signatures/wasmsign2.git",
-        tag = "0.2.6",
-        build_file = "//toolchains:BUILD.wasmsign2",
-    )
-
     # wkg: WebAssembly package tools
     git_repository(
         name = "wkg_src",
