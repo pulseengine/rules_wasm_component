@@ -20,6 +20,7 @@ load(
     "wit_bindgen_actions_test",
     "wit_library_actions_test",
 )
+load(":loom_version_tests.bzl", "loom_version_test_suite")
 load(
     ":unit_tests.bzl",
     "provider_test",
@@ -197,11 +198,15 @@ precompiled_version_test(
 # Vendored tool files must match our sha256 (genuine archive, planted fakes)
 vendored_files_test_suite(name = "vendored_files_tests")
 
+# Loom versions the toolchain accepts and refuses
+loom_version_test_suite(name = "loom_version_tests")
+
 # All unit tests combined
 test_suite(
     name = "unit_tests",
     tests = [
         ":action_tests",
+        ":loom_version_tests",
         ":precompiled_version_test",
         ":provider_tests",
         ":vendored_files_tests",

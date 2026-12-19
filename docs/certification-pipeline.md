@@ -57,7 +57,7 @@ flowchart TD
 
 | Tool | Repo | Latest | Status |
 |------|------|--------|--------|
-| loom | `pulseengine/loom` | 0.3.0 | ✅ Integrated (`wasm_optimize`) |
+| loom | `pulseengine/loom` | 1.7.0 | ✅ Integrated (`wasm_optimize`) |
 | meld | `pulseengine/meld` | 0.1.0 | ✅ Integrated (`meld_fuse`, native toolchain) |
 | sigil (`wsc`) | `pulseengine/sigil` | 0.7.0 | ✅ Integrated (`wasm_attest` etc.) |
 | spar | `pulseengine/spar` | 0.9.3 | 🔜 Planned — `aadl_wit_library` rule |

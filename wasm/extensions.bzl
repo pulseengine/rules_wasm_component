@@ -4,7 +4,7 @@ load("//toolchains:binaryen_toolchain.bzl", "binaryen_repository")
 load("//toolchains:componentize_py_toolchain.bzl", "componentize_py_toolchain_repository")
 load("//toolchains:cpp_component_toolchain.bzl", "cpp_component_toolchain_repository")
 load("//toolchains:jco_toolchain.bzl", "jco_toolchain_repository")
-load("//toolchains:loom_toolchain.bzl", "loom_repository")
+load("//toolchains:loom_toolchain.bzl", "LOOM_DEFAULT_VERSION", "loom_repository")
 load("//toolchains:meld_toolchain.bzl", "meld_repository")
 load("//toolchains:spar_toolchain.bzl", "spar_repository")
 load("//toolchains:synth_toolchain.bzl", "synth_repository")
@@ -720,7 +720,7 @@ def _loom_extension_impl(module_ctx):
     if not registrations:
         loom_repository(
             name = "loom_toolchain",
-            version = "1.1.14",
+            version = LOOM_DEFAULT_VERSION,
         )
 
 # Module extension for Loom (WebAssembly component optimization)
@@ -735,7 +735,7 @@ loom = module_extension(
                 ),
                 "version": attr.string(
                     doc = "Loom version to use",
-                    default = "1.1.14",
+                    default = LOOM_DEFAULT_VERSION,
                 ),
             },
         ),
