@@ -45,6 +45,7 @@ jobs:
     name: Trigger Integration Tests
     if: github.event_name != 'merge_group'
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 10
 
     # This job requires a PAT with repo scope stored as INTEGRATION_TEST_TOKEN
     # If the secret is not configured, the job will be skipped gracefully

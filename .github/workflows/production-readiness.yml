@@ -19,6 +19,7 @@ jobs:
     # matrix below because a self-hosted label may not come from
     # strategy.matrix (fork-guard checker).
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","rust-cpu"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -62,6 +63,7 @@ jobs:
   security-validation:
     name: Security Validation
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -95,6 +97,7 @@ jobs:
     name: Performance Benchmark
     # Stays on ubuntu-24.04: Bazel not installed on smithy fleet.
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -141,6 +144,7 @@ jobs:
     # tested in an ubuntu:22.04 container: GitHub's ubuntu-22.04 runner image
     # is unsupported from 2027-04-17.
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     container: ${{ matrix.container }}
     strategy:
       matrix:
@@ -191,6 +195,7 @@ jobs:
   production-readiness:
     name: Production Ready ✅
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 10
     needs:
       [
         smoke-tests-linux,

@@ -432,6 +432,7 @@ jobs:
     name: BCR Test Summary
     # Stays on ubuntu-24.04: bundled summary job for the BCR test suite, keeping co-located.
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 10
     needs:
       [
         bcr-hermetic-test,

@@ -28,6 +28,7 @@ jobs:
     # GitHub-hosted: smithy fleet is Linux-only. arm64 again since the covalent
     # layer dropped its own tools for Intel macOS (owner 2026-12-18).
     runs-on: macos-latest
+    timeout-minutes: 70
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -206,6 +207,7 @@ jobs:
     name: Smoke Tests
     # Moved from production-readiness.yml.
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     strategy:
       matrix:
         os: [macos-latest]
@@ -240,6 +242,7 @@ jobs:
     # use curl and jq. With gh, run 49364623389 classified a failed fetch as
     # an empty jobs list and the issue step exited 127.
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 10
     needs: [test-macos, bcr-multi-platform-hosted, smoke-tests-macos]
     if: always()
     permissions:
