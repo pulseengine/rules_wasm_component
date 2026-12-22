@@ -24,7 +24,7 @@ For single-binary tools the line starts with `Error in download`.
 ### ⚠️ Toolchain
 
 - If you upgrade from a version before v1.1.0: rules_cc 0.2.17 names its extension `cc_configure_extension`. Change `use_extension("@rules_cc//cc:extensions.bzl", "cc_configure")` in your `MODULE.bazel`, or it fails to load.
-- loom 1.7.0 is the default version of the loom toolchain (was 1.1.14). The toolchain refuses versions before 1.7.0. loom 1.7.0 has no build for Intel Macs, so `wasm_optimize` has no fallback toolchain there.
+- loom 1.7.0 is the default version of the loom toolchain (was 1.1.14). The toolchain refuses versions before 1.7.0, and a varve layer that brings an older loom prints a warning. loom 1.7.0 has no build for Intel Macs, so `wasm_optimize` has no fallback toolchain there.
 - Fixed: `rust_wasm_component_bindgen` works in modules that have no `@crates` repository. Analysis failed with `No repository visible as '@crates'`, because two labels in the macro resolved in the calling module. `use_repo(crate, "crates")` and `bitflags_dep` are no longer needed for this. If your own crate hub is named `crates`, the bindings now use the bitflags and wit-bindgen of rules_wasm_component instead of yours; `bitflags_dep` still selects your bitflags. `test/external_module` builds a component from a separate module in CI.
 - Selecting a wasmtime version affected by RUSTSEC-2026-0691, -0692 or -0693 prints a warning that names the advisories and 51.0.2 as the fix. It does not fail the build.
 - Removed: `vendor_all_toolchains` and `vendor_export_action` in `//tools/vendor`. `vendor_all_toolchains` fails today with a missing-argument error before it downloads anything.
@@ -43,6 +43,8 @@ For single-binary tools the line starts with `Error in download`.
 - The varve pin moves from covalent 2026.11.17 to 2026.12.7. The newer layer has no Intel macOS builds of loom, meld, spar, synth and witness, and `//varve:varve.bzl` fails on the first missing tool, so Intel macOS hosts can no longer use the varve-backed toolchains.
 
 - Removed the unused crate hub `wasmsign2_crates`, the repository `wasmsign2_src` and `toolchains/BUILD.wasmsign2` (#802). The hub had no committed Cargo.lock, so each regeneration of a consumer's `MODULE.bazel.lock` picked up new crate patch releases. `wasm_sign`, `wasm_verify` and `wasm_keygen` use their own signing component and are unchanged.
+
+- The help text of `wasm_optimize(verify = True)` now says that it relies on loom's exit code, which is 0 even when loom verified nothing.
 
 ### CI
 
