@@ -82,6 +82,9 @@ wit_deps_check = rule(
     doc = """
     Analyzes a WIT file for missing dependencies and suggests fixes.
 
+    WARNING: this rule does not fail when a package is missing or the WIT file is
+    broken. See docs/checking-rules-warning.md for what to do instead.
+
     Example:
         wit_deps_check(
             name = "check_consumer_deps",

@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### ⚠️ Warning
+
+- Several rules report success without doing the work, in v1.1.0, v1.1.1 and on main until the fix: `wasm_validate`, `wasm_test`, `wasm_run`, `wasm_component_publish`, `wasm_component_multi_arch_publish`, `wasm_component_secure_publish`, `go_wasm_component_test`, `wit_deps_check` (also in v1.0.0), and the options `verify_signature(s)`, `digest` with `image_ref`, `registry_policies`, `component_policies`, `validate_wit`, `compliance_tags` and `sha256` of `wit_package`. `docs/checking-rules-warning.md` lists every case and says what to do today.
+
 ### ⚠️ Vendored tool files that differ from the release are refused
 
 `BAZEL_WASM_OFFLINE` and `BAZEL_WASM_VENDOR_DIR` now check every vendored file against the sha256 in `checksums/tools/`. Single-binary tools such as wkg used to be linked unchecked. If a file differs, the build stops with:

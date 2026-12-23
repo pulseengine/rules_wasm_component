@@ -26,7 +26,7 @@ WASI_VERSION_ATTR_KWARGS = {
 # validate_wit attribute kwargs
 VALIDATE_WIT_ATTR_KWARGS = {
     "default": False,
-    "doc": "Validate that the component exports match the WIT specification.",
+    "doc": "Check that the file is valid WebAssembly. WARNING: the exports are not compared with the WIT specification. See docs/checking-rules-warning.md.",
 }
 
 # =============================================================================

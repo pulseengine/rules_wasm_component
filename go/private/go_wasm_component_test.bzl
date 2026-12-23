@@ -188,6 +188,9 @@ go_wasm_component_test = rule(
     doc = """
     Test rule for Go WASM components built with TinyGo.
 
+    WARNING: this test also passes for a plain Preview 1 module.
+    See docs/checking-rules-warning.md for what to do instead.
+
     This rule performs comprehensive validation of Go WebAssembly components:
     - Component format validation using wasm-tools
     - Size and metadata checks

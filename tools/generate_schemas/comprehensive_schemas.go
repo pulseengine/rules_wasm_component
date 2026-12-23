@@ -56,7 +56,7 @@ func generateComprehensiveSchemas() map[string]RuleSchema {
 		"wit_deps_check": {
 			Name:        "wit_deps_check",
 			Type:        "rule",
-			Description: "Analyzes a WIT file for missing dependencies and suggests fixes. Helps developers identify and resolve dependency issues.",
+			Description: "WARNING: does not fail when a package is missing or the WIT file is broken. See docs/checking-rules-warning.md.",
 			LoadFrom:    "@rules_wasm_component//wit:defs.bzl",
 			Attributes: map[string]Attribute{
 				"name":     {"string", true, nil, "A unique name for this target", nil},
@@ -498,7 +498,7 @@ go_wasm_component(
 		"wasm_validate": {
 			Name:        "wasm_validate",
 			Type:        "rule",
-			Description: "Validates WebAssembly components and modules using wasm-tools validate. Ensures WASM files are well-formed.",
+			Description: "WARNING: checks nothing at the moment and always reports a valid file. See docs/checking-rules-warning.md.",
 			LoadFrom:    "@rules_wasm_component//wasm:defs.bzl",
 			Attributes: map[string]Attribute{
 				"name": {"string", true, nil, "A unique name for this target", nil},

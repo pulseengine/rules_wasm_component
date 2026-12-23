@@ -821,7 +821,7 @@
   "wasm_validate": {
     "name": "wasm_validate",
     "type": "rule",
-    "description": "Validates WebAssembly components and modules using wasm-tools validate. Ensures WASM files are well-formed.",
+    "description": "WARNING: checks nothing at the moment and always reports a valid file. See docs/checking-rules-warning.md.",
     "attributes": {
       "name": {
         "type": "string",
@@ -932,7 +932,7 @@
   "wit_deps_check": {
     "name": "wit_deps_check",
     "type": "rule",
-    "description": "Analyzes a WIT file for missing dependencies and suggests fixes. Helps developers identify and resolve dependency issues.",
+    "description": "WARNING: does not fail when a package is missing or the WIT file is broken. See docs/checking-rules-warning.md.",
     "attributes": {
       "name": {
         "type": "string",

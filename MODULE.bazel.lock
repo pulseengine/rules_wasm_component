@@ -307,7 +307,7 @@
     },
     "//wasm:extensions.bzl%binaryen": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "c5GClIZ+xfHSKFn9WL/02Ag7wuihInOMqTGH5CxR/U8=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -331,7 +331,7 @@
     },
     "//wasm:extensions.bzl%cpp_component": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "ZtIrdMAeTaET/8t3kmG14kQp8U4FKMqhGB1+JS825Do=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -356,7 +356,7 @@
     },
     "//wasm:extensions.bzl%jco": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "MRHYkIS73wv1wYllXhdZBYX6dRIp7VySTL4edmOH2/M=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -381,7 +381,7 @@
     },
     "//wasm:extensions.bzl%loom": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "h+JdYblsK+kMkt9iuDtSTqutLDNs78vrnfgZdGNnPTw=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -405,7 +405,7 @@
     },
     "//wasm:extensions.bzl%meld": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "enB0x59YqYeh1uoTjKSQGSwWQPWikhexAnw7aHH/jfk=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -429,7 +429,7 @@
     },
     "//wasm:extensions.bzl%spar": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "JOBm3abSPklNevlA4pLLi8lG44e9CymUDyBtBGl1Xio=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -453,7 +453,7 @@
     },
     "//wasm:extensions.bzl%synth": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "eQNP9jMCc/QmqVx9yf+4OcHz4c7JUdS6YYxpxh8uRBU=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -477,7 +477,7 @@
     },
     "//wasm:extensions.bzl%tinygo": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "esnFdrH+qxI9awhZ/uW4dIkm843wWmTCzO4b1pdmifs=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -501,7 +501,7 @@
     },
     "//wasm:extensions.bzl%wasi_sdk": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "4CDKvALAslODuYVBSBBBKgDbmaqWRdwJJ4yfDrzWeYg=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -527,7 +527,7 @@
     },
     "//wasm:extensions.bzl%wasi_wit": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "U6eB5Q0aHsInAdQhE4dKR56iYo3JPt3BqU0oMH5hOfk=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -886,7 +886,7 @@
     },
     "//wasm:extensions.bzl%wasm_toolchain": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "Keg+j4249N8787+5NDDpsnW8S0P3hp9HSaC26H2SeJg=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -920,7 +920,7 @@
     },
     "//wasm:extensions.bzl%wasmtime": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "COiB1B46Xo6ji8IKBxjZpv0Ip8O4Boh8WlC2I7i7W5E=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -952,7 +952,7 @@
     },
     "//wasm:extensions.bzl%witness": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "+1vYfOJa0Uxcu6aFnYzeTZ6g8+315uzRyJFrDhyMNq4=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -976,7 +976,7 @@
     },
     "//wasm:extensions.bzl%wkg": {
       "general": {
-        "bzlTransitiveDigest": "eIRHn9pPnkHrgFumpSL1+VIBaFjUbJMkuQ6cGpqInJ0=",
+        "bzlTransitiveDigest": "OmhPbaj4rc/JyGJILYZqvOQlQ0bOP25BAV0QEXgs1TQ=",
         "usagesDigest": "ks+Q/IL0nntNP6PabzUcF0ruF4X9hTKhbmck/ueoPTg=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},

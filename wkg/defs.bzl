@@ -1714,6 +1714,9 @@ wasm_component_publish = rule(
     doc = """
     Publish a prepared WebAssembly component OCI image to a registry.
 
+    WARNING: this rule publishes nothing at the moment, and reports success.
+    See docs/checking-rules-warning.md for what to do instead.
+
     This rule takes an OCI image prepared with wasm_component_oci_image and
     publishes it to an OCI registry using wkg. It supports registry
     authentication, dry-run mode, and comprehensive metadata handling.
@@ -1758,6 +1761,9 @@ def wasm_component_oci_publish(
         dry_run = False,
         **kwargs):
     """Combines wasm_component_oci_image and wasm_component_publish for convenient publishing.
+
+    WARNING: this macro publishes nothing at the moment, and reports success.
+    See docs/checking-rules-warning.md for what to do instead.
 
     Args:
         name: Name of the publish target
@@ -2303,11 +2309,11 @@ wasm_security_policy = rule(
             default = False,
         ),
         "registry_policies": attr.string_list(
-            doc = "Registry-specific policies in 'registry|required|allowed_keys' format",
+            doc = "Registry-specific policies in 'registry|required|allowed_keys' format. WARNING: they have no effect. See docs/checking-rules-warning.md.",
             default = [],
         ),
         "component_policies": attr.string_list(
-            doc = "Component-specific policies in 'pattern|required|allowed_keys' format",
+            doc = "Component-specific policies in 'pattern|required|allowed_keys' format. WARNING: they have no effect. See docs/checking-rules-warning.md.",
             default = [],
         ),
     },
@@ -2389,6 +2395,10 @@ wasm_component_secure_publish = rule(
     },
     executable = True,
     doc = """
+    WARNING: this rule publishes nothing and signs nothing at the moment. Without
+    wasm-tools on the machine it skips the file check and still reports success.
+    See docs/checking-rules-warning.md for what to do instead.
+
     Publish WebAssembly components with automatic security policy enforcement.
 
     This rule automatically applies security policies, validates components,
@@ -2833,6 +2843,10 @@ wasm_component_multi_arch_publish = rule(
     doc = """
     Publish a multi-architecture WebAssembly component to OCI registries.
 
+    WARNING: this rule publishes nothing at the moment. With two or more
+    architectures it reports success. See docs/checking-rules-warning.md for what to
+    do instead.
+
     This rule publishes each architecture as a separate image with architecture-specific tags,
     enabling runtime selection of the appropriate architecture.
     """,
@@ -2910,7 +2924,9 @@ def enhanced_oci_annotations(
         framework: Framework used (spin, wasmtime, etc.)
         wasi_version: WASI version (preview1, preview2, etc.)
         security_level: Security level (basic, enhanced, enterprise)
-        compliance_tags: List of compliance standards (SOC2, FIPS, etc.)
+        compliance_tags: List of compliance standards (SOC2, FIPS, etc.). WARNING: writes
+            "verified" for each of them without verifying anything.
+            See docs/checking-rules-warning.md
         custom_annotations: Additional custom annotations
 
     Returns:
@@ -3172,7 +3188,7 @@ wasm_component_oci_metadata_mapper = rule(
         "security_level": attr.string(doc = "Security level"),
         "is_signed": attr.bool(doc = "Whether component is signed", default = False),
         "signature_type": attr.string(doc = "Signature type"),
-        "compliance_tags": attr.string_list(doc = "Compliance standards", default = []),
+        "compliance_tags": attr.string_list(doc = "Compliance standards. WARNING: writes 'verified' for each of them without verifying anything. See docs/checking-rules-warning.md.", default = []),
 
         # Performance metadata
         "performance_tier": attr.string(doc = "Performance tier"),
@@ -3418,7 +3434,8 @@ wasm_component_from_oci = rule(
         "digest": attr.string(
             doc = """SHA256 digest for immutable OCI pulls (e.g., 'sha256:abc123...').
             When set, pulls by digest instead of tag for reproducible builds.
-            Mutually exclusive with 'vendored_component'.""",
+            Mutually exclusive with 'vendored_component'.
+            WARNING: ignored when 'image_ref' is set. See docs/checking-rules-warning.md.""",
         ),
         "vendored_component": attr.label(
             allow_single_file = [".wasm"],
@@ -3445,6 +3462,10 @@ wasm_component_from_oci = rule(
         "@rules_wasm_component//toolchains:wasm_tools_toolchain_type",  # For signature verification
     ],
     doc = """
+    WARNING: verify_signature checks no signature for a vendored_component, or when
+    public_key is missing.
+    See docs/checking-rules-warning.md for what to do instead.
+
     Pull a WebAssembly component from an OCI registry and make it available for use.
 
     This rule supports three modes for obtaining components:
@@ -3746,6 +3767,9 @@ wac_compose_with_oci = rule(
         "//toolchains:wkg_toolchain_type",
     ],
     doc = """
+    WARNING: verify_signatures checks no signature when public_key is missing.
+    See docs/checking-rules-warning.md for what to do instead.
+
     Compose WebAssembly components using WAC with support for OCI registry components.
 
     This rule extends WAC composition to support pulling components from OCI registries

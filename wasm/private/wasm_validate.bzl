@@ -285,6 +285,10 @@ wasm_validate = rule(
         "@rules_wasm_component//toolchains:wasm_tools_component_toolchain_type",
     ],
     doc = """
+    WARNING: this rule checks nothing at the moment. It always reports a valid file
+    and a valid signature.
+    See docs/checking-rules-warning.md for what to do instead.
+
     Validates a WebAssembly file or component with optional signature verification.
 
     This rule uses wasm-tools to validate WASM files and extract

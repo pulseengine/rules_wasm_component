@@ -16,6 +16,9 @@
 
 Production-ready Bazel rules for building WebAssembly components across multiple languages with native WASI 0.2 support.
 
+> [!WARNING]
+> Several rules report success without doing the work: among others `wasm_validate`, `wasm_test`, `wasm_run`, `wasm_component_publish`, `wasm_component_secure_publish`, and signature checks when pulling or composing components. This affects v1.1.0, v1.1.1 and main until the fix. See [the warning](docs/checking-rules-warning.md) for what to do today.
+
 > [!NOTE]
 > Part of the PulseEngine WebAssembly Component Model engine. Used across all PulseEngine projects for hermetic component builds.
 

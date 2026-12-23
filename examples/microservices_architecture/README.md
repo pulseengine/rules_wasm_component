@@ -258,6 +258,9 @@ kubectl apply -f k8s/traffic-switch-green.yaml
 
 ### Component Signing
 
+> [!WARNING]
+> `wasm_component_secure_publish` publishes nothing and signs nothing at the moment. See [the warning](../../docs/checking-rules-warning.md) for what to do today.
+
 ```bazel
 wasm_component_secure_publish(
     name = "publish_ecommerce_production",

@@ -120,6 +120,10 @@ wasm_run = rule(
     },
     toolchains = ["@rules_wasm_component//toolchains:wasmtime_toolchain_type"],
     doc = """
+    WARNING: this rule does not run the file at the moment. It writes wasmtime's
+    version to its output.
+    See docs/checking-rules-warning.md for what to do instead.
+
     Execute WebAssembly components using Wasmtime runtime.
 
     This rule can run either:
@@ -199,6 +203,9 @@ wasm_test = rule(
     test = True,
     toolchains = ["@rules_wasm_component//toolchains:wasmtime_toolchain_type"],
     doc = """
+    WARNING: this test always passes at the moment. It does not open the file.
+    See docs/checking-rules-warning.md for what to do instead.
+
     Test WebAssembly components using Wasmtime runtime.
 
     Similar to wasm_run but designed for testing scenarios.

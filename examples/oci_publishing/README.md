@@ -59,6 +59,9 @@ bazel run //examples/oci_publishing:publish_to_all_registries
 
 ### 4. Security Policy Management
 
+> [!WARNING]
+> `wasm_component_publish`, `wasm_component_oci_publish` and `wasm_component_secure_publish` publish nothing at the moment, and report success. See [the warning](../../docs/checking-rules-warning.md) for what to do today.
+
 ```bash
 # Build security policies
 bazel build //examples/oci_publishing:basic_security_policy
