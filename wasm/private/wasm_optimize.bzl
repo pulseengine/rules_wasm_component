@@ -88,7 +88,9 @@ wasm_optimize = rule(
             default = True,
         ),
         "verify": attr.bool(
-            doc = "Run Z3-based formal verification (slower but proves correctness)",
+            doc = """Run loom with `--verify` (slower). The rule relies on loom's exit code
+only. loom 1.7.0 also exits 0 when it verified nothing, for example when the input is a
+component, so a passing build does not prove that the output is equivalent.""",
             default = False,
         ),
         "wat_output": attr.bool(
@@ -129,7 +131,7 @@ Example:
         name = "my_component_optimized",
         component = ":my_component",
         stats = True,
-        verify = False,         # Enable for Z3 formal verification
+        verify = False,         # Run loom --verify; see the attribute for its limits
         attestation = True,     # Embed transformation provenance
         passes = [],            # Empty = all passes
     )

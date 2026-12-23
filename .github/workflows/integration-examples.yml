@@ -45,6 +45,7 @@ jobs:
     name: Trigger Integration Tests
     if: github.event_name != 'merge_group'
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 10
 
     # This job requires a PAT with repo scope stored as INTEGRATION_TEST_TOKEN
     # If the secret is not configured, the job will be skipped gracefully
@@ -174,7 +175,7 @@ jobs:
         run: |
           # wasmtime-install-begin
           set -eu
-          WASMTIME_VERSION=51.0.1
+          WASMTIME_VERSION=51.0.2
           SHA=$(jq -r --arg v "$WASMTIME_VERSION" '.versions[$v].platforms.linux_amd64.sha256' checksums/tools/wasmtime.json)
           ARCHIVE="wasmtime-v${WASMTIME_VERSION}-x86_64-linux.tar.xz"
           curl -fsSL -o "$RUNNER_TEMP/$ARCHIVE" "https://github.com/bytecodealliance/wasmtime/releases/download/v${WASMTIME_VERSION}/$ARCHIVE"

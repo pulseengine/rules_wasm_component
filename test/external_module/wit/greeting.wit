@@ -1,0 +1,15 @@
+package external:greeting@0.1.0;
+
+interface greeting {
+    // A flags type needs the bitflags crate.
+    flags style {
+        loud,
+        polite,
+    }
+
+    greet: func(name: string, style: style) -> string;
+}
+
+world greeter {
+    export greeting;
+}

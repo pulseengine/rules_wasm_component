@@ -45,6 +45,16 @@ plant  = "ci-controls/rivet-invalid-artifact"
 expect = "fail"
 stderr_or_stdout_matches = "LS-099"
 
+# Run by "Rivet validate". Text after a closing quote is invalid YAML; rivet
+# 0.42.2 dropped it and passed (pulseengine/rivet#1246).
+[[control]]
+id     = "rivet-truncated-value"
+check  = "Rivet validate"
+run    = "rivet validate"
+plant  = "ci-controls/rivet-truncated-value"
+expect = "fail"
+stderr_or_stdout_matches = "text after a closing quote"
+
 # Run by "Test on ubuntu-24.04" after its tests (that job has Bazel and a warm
 # disk cache). The plant adopts an empty core wasm module in place of the
 # component; component_import_test (wit_from_component, FEAT-003) must fail.
@@ -76,6 +86,17 @@ run    = "bazel --max_idle_secs=5 build --disk_cache=~/.cache/rwc-disk-cache @va
 plant  = "ci-controls/varve-layer-unavailable"
 expect = "fail"
 stderr_or_stdout_matches = "source has no layer matching"
+
+# Run by "Test on ubuntu-24.04". test/external_module is its own module, like a
+# consumer. The plant names @crates with a plain string there, which is what a
+# macro of ours does when it leaves out Label(); analysis must fail.
+[[control]]
+id     = "external-module-crates-string"
+check  = "Test on ubuntu-24.04"
+run    = "sh -c 'cd test/external_module && bazel --max_idle_secs=5 build --nobuild //...'"
+plant  = "ci-controls/external-module-crates-string"
+expect = "fail"
+stderr_or_stdout_matches = "No repository visible as '@crates'"
 
 # Run by "Test on ubuntu-24.04". The plant builds the file_ops integration
 # test's workspace with a misspelled operation type; the file_ops wrapper must

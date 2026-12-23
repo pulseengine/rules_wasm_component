@@ -192,7 +192,7 @@ use_repo(wkg, "wkg_toolchain")
 # version parity with the varve-sourced ones isn't the point of a
 # fallback that should rarely execute.
 loom = use_extension("//wasm:extensions.bzl", "loom")
-loom.register(version = "1.1.14")
+loom.register(version = "1.7.0")
 use_repo(loom, "loom_toolchain")
 
 meld = use_extension("//wasm:extensions.bzl", "meld")

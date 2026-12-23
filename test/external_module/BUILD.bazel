@@ -1,0 +1,23 @@
+"""Builds a component the way a consumer does, with no extra attributes."""
+
+load("@rules_wasm_component//rust:defs.bzl", "rust_wasm_component_bindgen", "rust_wasm_component_test")
+load("@rules_wasm_component//wit:defs.bzl", "wit_library")
+
+wit_library(
+    name = "greeting_interfaces",
+    package_name = "external:greeting",
+    srcs = ["wit/greeting.wit"],
+    world = "greeter",
+)
+
+rust_wasm_component_bindgen(
+    name = "greeter",
+    srcs = ["src/lib.rs"],
+    profiles = ["release"],
+    wit = ":greeting_interfaces",
+)
+
+rust_wasm_component_test(
+    name = "greeter_test",
+    component = ":greeter",
+)

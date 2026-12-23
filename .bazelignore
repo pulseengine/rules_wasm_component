@@ -1,2 +1,5 @@
 # Standalone example modules (own MODULE.bazel, built independently):
 examples/varve_extension
+
+# The outside-module test is its own module:
+test/external_module

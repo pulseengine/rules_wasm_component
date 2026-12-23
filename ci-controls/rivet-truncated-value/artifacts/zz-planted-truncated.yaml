@@ -1,0 +1,8 @@
+# Planted by ci-controls.toml (rivet-truncated-value). The description has
+# unescaped quotes. rivet 0.42.2 kept "first half " and still passed.
+artifacts:
+  - id: REQ-999
+    type: requirement
+    title: "Planted: text after a closing quote"
+    status: draft
+    description: "first half "quoted" second half"

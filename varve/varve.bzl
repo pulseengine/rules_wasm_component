@@ -22,6 +22,8 @@ resolve each composed realm's registry and root; a non-composing pin
 doesn't need one.
 """
 
+load("//toolchains:loom_toolchain.bzl", "loom_version_problem")
+
 _VARVE_CHECKSUMS_LABEL = Label("//varve:varve_checksums.json")
 
 _PLATFORM_TO_TRIPLE = {
@@ -185,6 +187,13 @@ def _varve_tools_impl(repository_ctx):
             fail("varve: tool '{}' is not in the pinned layer:\n{}".format(tool, result.stderr))
         real = result.stdout.splitlines()[0].strip()
         repository_ctx.symlink(real, "bin/" + tool)
+        if tool == "loom":
+            # The layer picks the version, so this warns and does not fail.
+            result = repository_ctx.execute([real, "--version"])
+            problem = loom_version_problem(result.stdout.strip().removeprefix("loom "))
+            if problem:
+                # buildifier: disable=print
+                print("WARNING: varve layer pinned by {}: {}".format(repository_ctx.attr.pin, problem))
         build.append('filegroup(name = "{tool}", srcs = ["bin/{tool}"])'.format(tool = tool))
     repository_ctx.file("BUILD.bazel", "\n".join(build) + "\n")
 

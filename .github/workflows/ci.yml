@@ -15,8 +15,9 @@ env:
 jobs:
   lint:
     name: Lint and Format Check
-    # Stays on ubuntu-24.04: Bazel (buildifier) not installed on smithy fleet.
+    # Stays on ubuntu-24.04: Bazel (buildifier) not installed on our own runners.
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 10
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -110,8 +111,9 @@ jobs:
 
   test-linux:
     name: Test on ubuntu-24.04
-    # Stays on ubuntu-24.04: Bazel + service container (registry:2) not supported on smithy fleet.
+    # Stays on ubuntu-24.04: Bazel + service container (registry:2) not supported on our own runners.
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
     needs: [lint, hermiticity-check]
 
     services:
@@ -227,6 +229,15 @@ jobs:
       - name: Planted control (wit_from_component must reject a core module)
         run: python3 .github/scripts/run_ci_controls.py --only component-import-core-module
 
+      # test/external_module is a separate module, like a consumer's repository:
+      # the only place where a label that resolves only in this one shows up.
+      - name: Build and validate a component from an outside module
+        working-directory: test/external_module
+        run: bazel test --disk_cache=~/.cache/rwc-disk-cache -- //...
+
+      - name: Planted control (an "@crates" string in the outside module must fail)
+        run: python3 .github/scripts/run_ci_controls.py --only external-module-crates-string
+
       # rivet: verifies FEAT-004
       # Every varve-carried tool must resolve from the varve layer, not the
       # per-tool fallback (registration order in MODULE.bazel decides).
@@ -257,14 +268,14 @@ jobs:
 
       # The Rust 1.100.0 sample component: its wit-component-fixup module runs
       # _initialize as its start function (witness#402) and it runs on the
-      # registered wasmtime 51.0.1 but not on 45.0.1 (ordeal#309).
+      # registered wasmtime 51.0.2 but not on 36.0.25 (ordeal#309).
       - name: Rust 1.100.0 sample component (shape and wasmtime floor)
         run: bazel test --disk_cache=~/.cache/rwc-disk-cache --test_output=errors -- //test/rust_1100:sample_test
 
       - name: Planted control (a rustc 1.97.0 component must fail the 1.100 shape check)
         run: python3 .github/scripts/run_ci_controls.py --only rust-1100-component-shape
 
-      - name: Planted control (wasmtime 45.0.1 must fail to run the 1.100 sample)
+      - name: Planted control (wasmtime 36.0.25 must fail to run the 1.100 sample)
         run: python3 .github/scripts/run_ci_controls.py --only wasmtime-pre46-rejects-1100
 
       - name: Copy the Rust 1.100.0 sample component
@@ -303,8 +314,9 @@ jobs:
 
   test-windows:
     name: Test on windows-latest
-    # Stays on windows-latest: smithy fleet is Linux-only.
+    # Stays on windows-latest: our own runners are Linux-only.
     runs-on: windows-latest
+    timeout-minutes: 30
     needs: [lint]
     # Windows CI is currently experimental - failures don't block merges
     continue-on-error: true
@@ -362,8 +374,9 @@ jobs:
 
   bcr-docker-test:
     name: BCR Docker Environment Test
-    # Stays on ubuntu-24.04: docker run against vendor BCR image (gcr.io/bazel-public/ubuntu2204) untested on smithy podman shim.
+    # Stays on ubuntu-24.04: docker run against vendor BCR image (gcr.io/bazel-public/ubuntu2204) untested on our own runners.
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     needs: [lint, hermiticity-check]
 
     steps:
@@ -443,8 +456,9 @@ jobs:
 
   integration:
     name: Integration Tests
-    # Stays on ubuntu-24.04: Bazel + sudo apt-get install not supported on smithy fleet.
+    # Stays on ubuntu-24.04: Bazel + sudo apt-get install not supported on our own runners.
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     needs: [test-linux]
 
     steps:
@@ -538,6 +552,7 @@ jobs:
   release:
     name: Release
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 10
     needs: [test-linux, integration, bcr-docker-test, hermiticity-check]
     if: github.ref == 'refs/heads/main'
 
@@ -637,9 +652,9 @@ jobs:
 
   # rivet's trace must validate on every PR: `rivet validate` failed on main
   # for weeks with nothing to catch it (fixed in #731). rivet is pinned by
-  # the sha256 GitHub publishes for the v0.42.2 musl release asset and
-  # installed into a job-local bin. The planted control (ci-controls.toml
-  # "rivet-invalid-artifact") proves the job fails on an invalid artifact.
+  # the sha256 GitHub publishes for the v0.44.1 musl release asset and
+  # installed into a job-local bin. The planted controls (ci-controls.toml
+  # "rivet-invalid-artifact", "rivet-truncated-value") prove the job fails.
   # Every Cargo.toml has a current Cargo.lock without an unignored
   # vulnerability, and MODULE.bazel.lock is current for Bazel 8.2.1 (owner
   # decision: --lockfile_mode=error). The ssh_keygen advisory ignores expire
@@ -738,8 +753,8 @@ jobs:
 
       - name: Install rivet (pinned)
         env:
-          RIVET_VERSION: v0.42.2
-          RIVET_SHA256: 7433f219334d938a2c98d75f4b1a94502271a6870b94258b2c64b6cd356f7c49
+          RIVET_VERSION: v0.44.1
+          RIVET_SHA256: d613b603f80d75e25751ff6b97a8896749817d8f29bb9db7a4ffc7bb84bb7d41
         run: |
           set -euo pipefail
           asset="rivet-${RIVET_VERSION}-x86_64-unknown-linux-musl.tar.gz"
@@ -760,6 +775,11 @@ jobs:
         env:
           PY: ${{ steps.py.outputs.python-path }}
         run: '"$PY" .github/scripts/run_ci_controls.py --only rivet-invalid-artifact'
+
+      - name: Planted control (text after a closing quote must fail rivet validate)
+        env:
+          PY: ${{ steps.py.outputs.python-path }}
+        run: '"$PY" .github/scripts/run_ci_controls.py --only rivet-truncated-value'
 
   # Committed scripts get run on macOS, where /bin/bash is 3.2 and
   # /usr/bin/python3 is 3.9, while every other job here runs newer tools, so

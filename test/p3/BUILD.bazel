@@ -212,6 +212,7 @@ test_suite(
 test_suite(
     name = "all",
     tests = [
+        ":loom_optimize_build_test",
         ":p2_build_test",
         ":p3_async_func_build_test",
         ":p3_async_func_host_bindings_test",

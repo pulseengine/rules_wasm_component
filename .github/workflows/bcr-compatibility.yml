@@ -28,7 +28,7 @@ env:
 jobs:
   bcr-hermetic-test:
     name: BCR Hermetic Build Test
-    # Stays on ubuntu-24.04: docker run against vendor BCR image (gcr.io/bazel-public/ubuntu2204) untested on smithy podman shim.
+    # Stays on ubuntu-24.04: docker run against vendor BCR image (gcr.io/bazel-public/ubuntu2204) untested on our own runners.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
 
@@ -133,7 +133,7 @@ jobs:
 
   bcr-toolchain-validation:
     name: BCR Toolchain Validation
-    # Stays on ubuntu-24.04: docker run against vendor BCR image (gcr.io/bazel-public/ubuntu2204) untested on smithy podman shim.
+    # Stays on ubuntu-24.04: docker run against vendor BCR image (gcr.io/bazel-public/ubuntu2204) untested on our own runners.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
@@ -188,7 +188,7 @@ jobs:
 
   bcr-multi-platform-test:
     name: BCR Multi-Platform Test
-    # Hosted, per matrix cell: matrix is multi-OS (Linux/Windows) + Bazel; smithy fleet is Linux-only without Bazel.
+    # Hosted, per matrix cell: matrix is multi-OS (Linux/Windows) + Bazel; our own runners are Linux-only without Bazel.
     # The macOS cells moved to hosted-macos.yml (owner decision
     # macos-off-gate, 2026-12-10): push to main, nightly and dispatch only.
     runs-on: ${{ matrix.runner }}
@@ -275,7 +275,7 @@ jobs:
 
   bcr-incompatible-flags-test:
     name: BCR Incompatible Flags Test
-    # Stays on ubuntu-24.04: Bazel not installed on smithy fleet.
+    # Stays on ubuntu-24.04: Bazel not installed on our own runners.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # Only run on main branch and manual dispatch
@@ -384,7 +384,7 @@ jobs:
 
   bcr-test-module-validation:
     name: BCR Test Module Validation
-    # Stays on ubuntu-24.04: Bazel not installed on smithy fleet.
+    # Stays on ubuntu-24.04: Bazel not installed on our own runners.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
@@ -432,6 +432,7 @@ jobs:
     name: BCR Test Summary
     # Stays on ubuntu-24.04: bundled summary job for the BCR test suite, keeping co-located.
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 10
     needs:
       [
         bcr-hermetic-test,

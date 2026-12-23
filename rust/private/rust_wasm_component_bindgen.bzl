@@ -532,7 +532,7 @@ def rust_wasm_component_bindgen(
         visibility = None,
         symmetric = False,
         invert_direction = False,
-        bitflags_dep = "@crates//:bitflags",
+        bitflags_dep = Label("@crates//:bitflags"),
         async_interfaces = None,
         host_bindings = True,
         no_std = False,
@@ -554,18 +554,8 @@ def rust_wasm_component_bindgen(
         symmetric: Enable symmetric mode for same source code to run natively and as WASM (requires cpetig's fork)
         invert_direction: Invert direction for symmetric interfaces (only used with symmetric=True)
         bitflags_dep: Label for the bitflags crate dependency (required for WASI filesystem interfaces).
-            Defaults to "@crates//:bitflags" which works within rules_wasm_component.
-
-            **For external consumers**: You must provide this from your own crate_universe setup.
-            If you see an error like "no such package '@crates'", set this attribute:
-
-                bitflags_dep = "@your_crates//:bitflags"
-
-            To set up bitflags, add to your Cargo.toml:
-                [dependencies]
-                bitflags = "2"
-
-            And configure crate_universe in MODULE.bazel.
+            Defaults to the bitflags crate of rules_wasm_component, which also works in
+            modules that have no `@crates` repository. Set it to use your own version.
         async_interfaces: Optional wit-bindgen `--async` filters for the guest
             (WASM) bindings, overriding the default. By default p3 lifts every
             export async (`["all"]`) and p2 is fully sync (`[]`). Under the p3
@@ -693,7 +683,7 @@ def rust_wasm_component_bindgen(
     if no_std:
         wasm_bindings_deps = [bitflags_dep, Label("@crates_no_std//:wit-bindgen")]
     else:
-        wasm_bindings_deps = [bitflags_dep, "@crates//:wit-bindgen"]
+        wasm_bindings_deps = [bitflags_dep, Label("@crates//:wit-bindgen")]
 
     # Host bindings: embedded runtime only (no WASM-specific crate deps)
     host_bindings_deps = [bitflags_dep]

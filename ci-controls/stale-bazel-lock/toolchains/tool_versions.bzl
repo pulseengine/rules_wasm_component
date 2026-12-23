@@ -40,7 +40,7 @@ TOOL_VERSIONS = {
     "wsc": "0.12.2",  # WebAssembly Signature Component (signing, attestation, SLSA)
 
     # PulseEngine pipeline tools
-    "loom": "0.3.0",  # WebAssembly optimizer with Z3 formal verification
+    "loom": "1.7.0",  # WebAssembly optimizer with Z3 formal verification
     "meld": "0.10.0",  # Static WebAssembly component fusion
 
     # WRPC (WebAssembly Component RPC)
