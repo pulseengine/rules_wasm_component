@@ -15,7 +15,7 @@ env:
 jobs:
   lint:
     name: Lint and Format Check
-    # Stays on ubuntu-24.04: Bazel (buildifier) not installed on smithy fleet.
+    # Stays on ubuntu-24.04: Bazel (buildifier) not installed on our own runners.
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","linux","x64","light"]') || 'ubuntu-24.04' }}
     timeout-minutes: 10
 
@@ -111,7 +111,7 @@ jobs:
 
   test-linux:
     name: Test on ubuntu-24.04
-    # Stays on ubuntu-24.04: Bazel + service container (registry:2) not supported on smithy fleet.
+    # Stays on ubuntu-24.04: Bazel + service container (registry:2) not supported on our own runners.
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     needs: [lint, hermiticity-check]
@@ -314,7 +314,7 @@ jobs:
 
   test-windows:
     name: Test on windows-latest
-    # Stays on windows-latest: smithy fleet is Linux-only.
+    # Stays on windows-latest: our own runners are Linux-only.
     runs-on: windows-latest
     timeout-minutes: 30
     needs: [lint]
@@ -374,7 +374,7 @@ jobs:
 
   bcr-docker-test:
     name: BCR Docker Environment Test
-    # Stays on ubuntu-24.04: docker run against vendor BCR image (gcr.io/bazel-public/ubuntu2204) untested on smithy podman shim.
+    # Stays on ubuntu-24.04: docker run against vendor BCR image (gcr.io/bazel-public/ubuntu2204) untested on our own runners.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     needs: [lint, hermiticity-check]
@@ -456,7 +456,7 @@ jobs:
 
   integration:
     name: Integration Tests
-    # Stays on ubuntu-24.04: Bazel + sudo apt-get install not supported on smithy fleet.
+    # Stays on ubuntu-24.04: Bazel + sudo apt-get install not supported on our own runners.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     needs: [test-linux]

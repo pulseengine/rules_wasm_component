@@ -34,7 +34,7 @@ env:
 
 jobs:
   checksum-update:
-    # Stays on ubuntu-24.04: Bazel + sudo apt-get install not supported on smithy fleet.
+    # Stays on ubuntu-24.04: Bazel + sudo apt-get install not supported on our own runners.
     runs-on: ubuntu-24.04
     timeout-minutes: 45
 

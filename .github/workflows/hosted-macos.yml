@@ -25,7 +25,7 @@ env:
 jobs:
   test-macos:
     name: Test on macos-latest
-    # GitHub-hosted: smithy fleet is Linux-only. arm64 again since the covalent
+    # GitHub-hosted: our own runners are Linux-only. arm64 again since the covalent
     # layer dropped its own tools for Intel macOS (owner 2026-12-18).
     runs-on: macos-latest
     timeout-minutes: 70

@@ -95,7 +95,7 @@ jobs:
 
   performance-benchmark:
     name: Performance Benchmark
-    # Stays on ubuntu-24.04: Bazel not installed on smithy fleet.
+    # Stays on ubuntu-24.04: Bazel not installed on our own runners.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
