@@ -652,7 +652,7 @@ jobs:
 
   # rivet's trace must validate on every PR: `rivet validate` failed on main
   # for weeks with nothing to catch it (fixed in #731). rivet is pinned by
-  # the sha256 GitHub publishes for the v0.44.0 musl release asset and
+  # the sha256 GitHub publishes for the v0.44.1 musl release asset and
   # installed into a job-local bin. The planted controls (ci-controls.toml
   # "rivet-invalid-artifact", "rivet-truncated-value") prove the job fails.
   # Every Cargo.toml has a current Cargo.lock without an unignored
@@ -753,8 +753,8 @@ jobs:
 
       - name: Install rivet (pinned)
         env:
-          RIVET_VERSION: v0.44.0
-          RIVET_SHA256: 3c02cb5ac673e818edd6d2f7df3ee8232af2bae608e182364a54e2160ca56ed0
+          RIVET_VERSION: v0.44.1
+          RIVET_SHA256: d613b603f80d75e25751ff6b97a8896749817d8f29bb9db7a4ffc7bb84bb7d41
         run: |
           set -euo pipefail
           asset="rivet-${RIVET_VERSION}-x86_64-unknown-linux-musl.tar.gz"
