@@ -257,7 +257,7 @@ export AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ### Component Signing
 
 - All production components should be signed using `wasmsign2`
-- Use `verify_signatures = True` for production compositions
+- `verify_signatures = True` checks no signature when `public_key` is missing. Do not rely on it: see [the warning](../../docs/checking-rules-warning.md)
 - Maintain separate keys for development and production
 
 ### Registry Authentication

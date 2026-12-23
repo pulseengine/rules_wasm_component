@@ -1,5 +1,8 @@
 # Simple OCI Test Example
 
+> [!WARNING]
+> `wasm_component_publish` publishes nothing at the moment, and reports success. See [the warning](../../docs/checking-rules-warning.md) for what to do today.
+
 This example provides minimal, working components to test the OCI publishing and WAC composition workflow.
 
 ## Components

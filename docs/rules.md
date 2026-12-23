@@ -181,7 +181,7 @@ Builds Rust WebAssembly components with multi-profile support.
 - `crate_features` (string_list): Rust crate features (e.g., `["serde", "std"]`)
 - `rustc_flags` (string_list): Additional rustc compiler flags
 - `profiles` (string_list): Build profiles - "debug", "release" (default), "custom"
-- `validate_wit` (bool): Enable WIT validation (default: False)
+- `validate_wit` (bool): Check that the file is valid WebAssembly. The exports are not compared with the WIT file, see [the warning](checking-rules-warning.md) (default: False)
 - `crate_root` (label): Custom crate root (defaults to src/lib.rs)
 - `edition` (string): Rust edition (default: "2021")
 
@@ -233,7 +233,7 @@ Builds a Rust WASM component with automatic WIT binding generation.
 - `crate_features` (string_list): Rust crate features
 - `rustc_flags` (string_list): Additional rustc flags
 - `profiles` (string_list): Build profiles (default: ["release"])
-- `validate_wit` (bool): Enable WIT validation (default: False)
+- `validate_wit` (bool): Check that the file is valid WebAssembly. The exports are not compared with the WIT file, see [the warning](checking-rules-warning.md) (default: False)
 - `symmetric` (bool): Use symmetric bindings (default: False)
 - `invert_direction` (bool): Invert symmetric direction (default: False)
 
@@ -342,7 +342,7 @@ Builds WebAssembly components from Go source using TinyGo v0.39.0+ with native W
 - `wit` (label): WIT library for interface bindings
 - `world` (string): WIT world name
 - `optimization` (string): "debug", "release" (default), "size"
-- `validate_wit` (bool): Enable WIT validation (default: False)
+- `validate_wit` (bool): Check that the file is valid WebAssembly. The exports are not compared with the WIT file, see [the warning](checking-rules-warning.md) (default: False)
 
 **Optimization Levels:**
 - **debug**: opt-level=1
@@ -397,7 +397,7 @@ Builds WebAssembly components from C/C++ source using WASI SDK v27+ with native 
 - `enable_exceptions` (bool): Enable C++ exceptions (default: False)
 - `nostdlib` (bool): Disable standard library linking (default: False)
 - `libs` (string_list): Libraries to link (e.g., `["m", "dl"]`)
-- `validate_wit` (bool): Validate component (default: False)
+- `validate_wit` (bool): Check that the file is valid WebAssembly. The exports are not compared with the WIT file, see [the warning](checking-rules-warning.md) (default: False)
 
 **Outputs:**
 - `<name>.wasm`: Component file
@@ -705,7 +705,10 @@ wac_bundle(
 
 ### wasm_validate
 
-Validates WebAssembly files and optionally verifies cryptographic signatures.
+> [!WARNING]
+> This rule checks nothing at the moment. It always reports a valid file and a valid signature. See [the warning](checking-rules-warning.md) for what to do today.
+
+Meant to validate WebAssembly files and optionally verify cryptographic signatures.
 
 **Location**: `@rules_wasm_component//wasm:defs.bzl`
 
@@ -842,6 +845,9 @@ wasm_precompile(
 
 ### wasm_run
 
+> [!WARNING]
+> This rule does not run the file at the moment. It writes wasmtime's version to its output. See [the warning](checking-rules-warning.md) for what to do today.
+
 Executes WebAssembly components using Wasmtime runtime.
 
 **Location**: `@rules_wasm_component//wasm:defs.bzl`
@@ -873,6 +879,9 @@ wasm_run(
 ---
 
 ### wasm_test
+
+> [!WARNING]
+> This test always passes at the moment. It does not open the file. See [the warning](checking-rules-warning.md) for what to do today.
 
 Test rule for WASM components (similar to wasm_run but for testing).
 

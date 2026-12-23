@@ -141,7 +141,7 @@ wit_package = repository_rule(
             doc = "WIT package identifier (e.g., 'myorg:mypackage@1.0.0')",
         ),
         "sha256": attr.string(
-            doc = "Expected SHA256 checksum for verification (advisory)",
+            doc = "Expected SHA256 checksum. WARNING: it is not checked. See docs/checking-rules-warning.md.",
         ),
         "registry": attr.string(
             doc = "Registry URL (e.g., 'ghcr.io/myorg')",

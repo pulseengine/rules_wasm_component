@@ -103,6 +103,9 @@ wasm_verify(
 
 ### Validation with Signature Check
 
+> [!WARNING]
+> `wasm_validate` checks no signature at the moment. It always reports `PASSED`. See [the warning](../../docs/checking-rules-warning.md) for what to do today.
+
 ```starlark
 # Validate and verify signature in one step
 wasm_validate(
@@ -165,7 +168,6 @@ This example demonstrates integration with:
 
 - **Bazel toolchain system**: wasmsign2 as a first-class tool
 - **Provider system**: Structured data flow between signing rules
-- **Validation pipeline**: Signature verification in wasm_validate
 - **Multi-format support**: OpenSSH and compact key formats
 - **Cross-platform builds**: Works on Linux, macOS, and Windows
 
