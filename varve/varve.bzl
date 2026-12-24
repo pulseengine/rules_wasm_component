@@ -136,10 +136,10 @@ def _varve_tools_impl(repository_ctx):
     # 2026-12-09: 241-247 s, 1.6 s CPU). Hosted runners have hit the old
     # 600 s limit (#751). An install killed mid-way leaves nothing to resume
     # (24 KB in the root after 120 s), so each attempt starts from an empty
-    # root. Only a Bazel timeout or a varve transport error is retried; any
-    # other failure, including a refused signature or a missing layer, fails
-    # at once. Every attempt is verified in full, so a retry accepts nothing
-    # the first attempt would have refused.
+    # root. Only a Bazel timeout or a varve transport error is retried; a
+    # missing layer fails at once (ci-controls "varve-layer-unavailable").
+    # Every attempt is verified in full, so a retry accepts nothing the first
+    # attempt would have refused.
     result = None
     for attempt in range(_INSTALL_ATTEMPTS):
         if attempt > 0:
@@ -153,7 +153,10 @@ def _varve_tools_impl(repository_ctx):
         if not _transient(result):
             break
     if result.return_code != 0:
-        fail("varve install failed (the layer did not verify or is unavailable):\n{}{}{}".format(
+        # Exit code 1 covers a refused layer and a failed download, so varve's
+        # own text has to say which one it was.
+        fail("varve install failed with exit code {}. varve reported:\n{}{}{}".format(
+            result.return_code,
             result.stdout,
             result.stderr,
             "\n(transient failure on all {} attempts; {} s timeout each)".format(

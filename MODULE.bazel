@@ -276,6 +276,14 @@ vendored_files_repo(
     dev_dependency = True,
 )
 
+# Toolchain bundle versions without a checksum, for //test/unit:bundle_checksums_tests.
+bundle_checksums_repo = use_repo_rule("//test/unit:bundle_checksums_repo.bzl", "bundle_checksums_repo")
+
+bundle_checksums_repo(
+    name = "bundle_checksums_test",
+    dev_dependency = True,
+)
+
 # C++ WebAssembly components with WASI SDK
 cpp_component = use_extension("//wasm:extensions.bzl", "cpp_component")
 cpp_component.register(

@@ -14,6 +14,8 @@ distributed as native per-OS binaries (the v0.x `loom.wasm` component was
 dropped), so wasm_optimize runs the native binary directly instead of running
 loom.wasm under wasmtime. Mirrors toolchains/meld_toolchain.bzl, but loom ships
 tarballs (extracted) rather than a bare binary.
+
+Only the native program is supported. Never go back to loom.wasm.
 """
 
 load("//checksums:registry.bzl", "validate_tool_exists")
@@ -54,6 +56,8 @@ _SUPPORTED_PLATFORMS = [
 
 def _loom_toolchain_impl(ctx):
     """Implementation of loom_toolchain rule."""
+    if ctx.file.loom.extension == "wasm":
+        fail("{} is not supported as loom. Use the native program".format(ctx.file.loom.basename))
     return [platform_common.ToolchainInfo(
         loom = ctx.file.loom,
     )]

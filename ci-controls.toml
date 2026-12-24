@@ -30,9 +30,10 @@ stderr_or_stdout_matches = "planted_unformatted.bzl # reformat"
 [[control]]
 id     = "os-release-floor"
 check  = "Compatibility Tests (ubuntu-22.04)"
-run    = "grep -qx 'VERSION_ID=\"22.04\"' .github/scripts/testdata/os-release"
+run    = '''sh -c 'grep -x "VERSION_ID=\"22.04\"" "$1" || { grep "^VERSION_ID=" "$1"; exit 1; }' sh .github/scripts/testdata/os-release'''
 plant  = "ci-controls/os-release-floor"
 expect = "fail"
+stderr_or_stdout_matches = 'VERSION_ID="24\.04"'
 
 # Run by the "Rivet validate" job, which installs a pinned rivet. The plant
 # adds an artifact whose status rivet does not accept (the error that kept

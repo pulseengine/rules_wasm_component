@@ -1,7 +1,8 @@
 """Tests for the loom version check in //toolchains:loom_toolchain.bzl."""
 
-load("@bazel_skylib//lib:unittest.bzl", "asserts", "unittest")
-load("//toolchains:loom_toolchain.bzl", "LOOM_DEFAULT_VERSION", "LOOM_MIN_VERSION", "loom_version_problem")
+load("@bazel_skylib//lib:unittest.bzl", "analysistest", "asserts", "unittest")
+load("@bazel_skylib//rules:write_file.bzl", "write_file")
+load("//toolchains:loom_toolchain.bzl", "LOOM_DEFAULT_VERSION", "LOOM_MIN_VERSION", "loom_toolchain", "loom_version_problem")
 load("//toolchains:tool_versions.bzl", "get_tool_version")
 
 _ACCEPTED = [LOOM_MIN_VERSION, LOOM_DEFAULT_VERSION, "1.7.1", "1.10.0", "2.0.0"]
@@ -22,5 +23,23 @@ def _loom_version_test_impl(ctx):
 
 _loom_version_test = unittest.make(_loom_version_test_impl)
 
+def _native_loom_test_impl(ctx):
+    env = analysistest.begin(ctx)
+    asserts.expect_failure(env, "loom.wasm is not supported as loom")
+    return analysistest.end(env)
+
+_native_loom_test = analysistest.make(_native_loom_test_impl, expect_failure = True)
+
 def loom_version_test_suite(name):
-    unittest.suite(name, _loom_version_test)
+    """The version check, and the refusal of loom.wasm.
+
+    Args:
+        name: Name of the test suite.
+    """
+    unittest.suite(name + "_versions", _loom_version_test)
+
+    write_file(name = name + "_wasm", out = name + "/loom.wasm", content = [""], is_executable = True, tags = ["manual"])
+    loom_toolchain(name = name + "_wasm_toolchain", loom = name + "/loom.wasm", tags = ["manual"])
+    _native_loom_test(name = name + "_native", target_under_test = name + "_wasm_toolchain")
+
+    native.test_suite(name = name, tests = [name + "_versions", name + "_native"])

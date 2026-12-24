@@ -104,7 +104,7 @@ wac_compose(
 - **Rust** (1.90.0+): Multi-profile builds, Clippy integration, Wizer pre-initialization
 - **Go** (TinyGo 0.39.0): Native WASI 0.2, hermetic Go module resolution
 - **C++** (WASI SDK 27): C++17/20/23, cross-package headers, LTO optimization
-- **JavaScript/TypeScript** (jco 1.4.0, Node.js 20.18.0): NPM dependencies, componentize-js
+- **JavaScript/TypeScript** (jco 1.4.0, Node.js 24.14.1): NPM dependencies, componentize-js
 
 ### Production Features
 - **WAC Composition**: Official WebAssembly Composition standard for multi-component systems

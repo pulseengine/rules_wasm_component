@@ -20,6 +20,7 @@ load(
     "wit_bindgen_actions_test",
     "wit_library_actions_test",
 )
+load(":bundle_checksums_tests.bzl", "bundle_checksums_test_suite")
 load(":loom_version_tests.bzl", "loom_version_test_suite")
 load(
     ":unit_tests.bzl",
@@ -195,6 +196,9 @@ precompiled_version_test(
     target_under_test = "//examples/aot_test:hello_aot",
 )
 
+# Every version in a toolchain bundle needs a sha256 (with a planted bad bundle)
+bundle_checksums_test_suite(name = "bundle_checksums_tests")
+
 # Vendored tool files must match our sha256 (genuine archive, planted fakes)
 vendored_files_test_suite(name = "vendored_files_tests")
 
@@ -206,6 +210,7 @@ test_suite(
     name = "unit_tests",
     tests = [
         ":action_tests",
+        ":bundle_checksums_tests",
         ":loom_version_tests",
         ":precompiled_version_test",
         ":provider_tests",

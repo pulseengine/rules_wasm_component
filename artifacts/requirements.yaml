@@ -168,6 +168,6 @@ artifacts:
   - id: REQ-008
     type: requirement
     title: "Every toolchain bundle names only tool versions that can be fetched (#806)"
-    status: draft
-    description: "Each tool version named by a bundle in checksums/toolchain_bundles.json has a checksum in checksums/tools for every platform the bundle lists as tested. A CI check enforces this and ships a planted bad bundle that must fail. Open: experimental-p3 (wasm-tools, wit-bindgen, wasmtime) and nodejs in stable-2025-12."
+    status: implemented
+    description: "Each tool version named by a bundle in checksums/toolchain_bundles.json has a checksum in checksums/tools for every platform the bundle lists as tested. jco is the only exception, because npm installs it without a hash from this repository (#810). //test/unit:bundle_checksums_tests enforces this in CI and includes a planted bad bundle that must be reported."
     tags: [toolchain]
