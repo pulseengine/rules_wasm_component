@@ -190,7 +190,7 @@ Custom version:
 jco = use_extension("//wasm:extensions.bzl", "jco")
 jco.register(
     name = "jco",
-    node_version = "20.18.0",  # Node.js version
+    node_version = "24.14.1",  # Node.js version
     version = "1.4.0",         # jco version
 )
 use_repo(jco, "jco_toolchain")

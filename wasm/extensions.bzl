@@ -365,7 +365,7 @@ def _jco_extension_impl(module_ctx):
         jco_toolchain_repository(
             name = name + "_toolchain",
             version = registration.version,
-            node_version = getattr(registration, "node_version", "20.18.0"),
+            node_version = registration.node_version,
         )
 
     # If no registrations, create default toolchain (uses latest from checksums registry)

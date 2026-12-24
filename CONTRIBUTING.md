@@ -47,6 +47,8 @@ bazel test //...
 
 ## Contributing Guidelines
 
+Using AI tools is fine; the same rules apply to every change, see our [AI policy](https://pulseengine.eu/ai-policy/).
+
 ### Code Style
 
 - **Starlark**: Follow [Starlark style guide](https://bazel.build/rules/bzl-style)

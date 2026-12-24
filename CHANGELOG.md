@@ -26,6 +26,9 @@ For single-binary tools the line starts with `Error in download`.
 - If you upgrade from a version before v1.1.0: rules_cc 0.2.17 names its extension `cc_configure_extension`. Change `use_extension("@rules_cc//cc:extensions.bzl", "cc_configure")` in your `MODULE.bazel`, or it fails to load.
 - loom 1.7.0 is the default version of the loom toolchain (was 1.1.14). The toolchain refuses versions before 1.7.0, and a varve layer that brings an older loom prints a warning. loom 1.7.0 has no build for Intel Macs, so `wasm_optimize` has no fallback toolchain there.
 - Fixed: `rust_wasm_component_bindgen` works in modules that have no `@crates` repository. Analysis failed with `No repository visible as '@crates'`, because two labels in the macro resolved in the calling module. `use_repo(crate, "crates")` and `bitflags_dep` are no longer needed for this. If your own crate hub is named `crates`, the bindings now use the bitflags and wit-bindgen of rules_wasm_component instead of yours; `bitflags_dep` still selects your bitflags. `test/external_module` builds a component from a separate module in CI.
+- Fixed: every version in the toolchain bundles can be fetched (#806). Four had no checksum in `checksums/tools`, so the fetch failed. A unit test now checks all bundles. jco is the one exception: npm installs it without a hash from this repository (#810). If you use one of these bundles, your tool versions change:
+  - `stable-2025-12`: nodejs 20.18.0 to 24.14.1.
+  - `experimental-p3`: wasm-tools 1.245.1 to 1.246.2, wit-bindgen 0.54.0 to 0.55.0, wasmtime 43.0.0 to 51.0.2. wasmtime 43.0.0 is affected by RUSTSEC-2026-0691 and -0693.
 - Selecting a wasmtime version affected by RUSTSEC-2026-0691, -0692 or -0693 prints a warning that names the advisories and 51.0.2 as the fix. It does not fail the build.
 - Removed: `vendor_all_toolchains` and `vendor_export_action` in `//tools/vendor`. `vendor_all_toolchains` fails today with a missing-argument error before it downloads anything.
 - Fixed: `BAZEL_WASM_OFFLINE` and `BAZEL_WASM_VENDOR_DIR` work for tools released as archives, such as wasmtime and wasm-tools. They failed with `extract() got unexpected keyword argument 'type'`.
@@ -45,6 +48,8 @@ For single-binary tools the line starts with `Error in download`.
 - Removed the unused crate hub `wasmsign2_crates`, the repository `wasmsign2_src` and `toolchains/BUILD.wasmsign2` (#802). The hub had no committed Cargo.lock, so each regeneration of a consumer's `MODULE.bazel.lock` picked up new crate patch releases. `wasm_sign`, `wasm_verify` and `wasm_keygen` use their own signing component and are unchanged.
 
 - The help text of `wasm_optimize(verify = True)` now says that it relies on loom's exit code, which is 0 even when loom verified nothing.
+- The loom toolchain refuses a `.wasm` file as the loom program. Only the native program is supported.
+- When `varve install` fails, the error shows varve's exit code and its own text. The old sentence named a refused signature even when only the download had failed.
 
 ### CI
 
