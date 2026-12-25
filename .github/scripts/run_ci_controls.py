@@ -10,9 +10,10 @@ never touched):
      `stderr_or_stdout_matches` when given.
 Exits non-zero when any control's check stays green on its planted input, or
 when the manifest lists no control at all. After each control its copy's Bazel
-output folder is deleted, and the free disk space is printed; with less than
-5 GB free no control is started. `--only ID` runs one control (for
-a CI job that has that control's tools); an unknown ID fails.
+output folder is deleted, unless the repository uses the same one, and the free
+disk space is printed; with less than 5 GB free no control is started.
+`--only ID` runs one control (for a CI job that has that control's tools); an
+unknown ID fails.
 """
 import pathlib
 import re
@@ -40,6 +41,11 @@ def run(cmd, cwd):
 def free_gb():
     """The smaller free space of the home folder (Bazel's output) and the temporary folder (the copy)."""
     return min(shutil.disk_usage(p).free for p in (pathlib.Path.home(), tempfile.gettempdir())) / 1e9
+
+
+def output_base(cwd):
+    _, out = run("bazel --max_idle_secs=5 info output_base", cwd)
+    return (out.splitlines() or [""])[0]
 
 
 def delete_output(base, copy):
@@ -100,9 +106,11 @@ def main():
             finally:
                 sys.stdout.flush()
                 if c["run"].startswith("bazel "):
-                    _, out = run("bazel --max_idle_secs=5 info output_base", copy)
-                    error = delete_output((out.splitlines() or [""])[0], copy)
-                    if error:
+                    base, shared = output_base(copy), output_base(ROOT)
+                    if base == shared and pathlib.Path(base).is_absolute():
+                        # setup-bazel gives all workspaces one fixed folder: nothing here belongs to the copy.
+                        print("the output folder is shared with the repository: not deleted")
+                    elif error := delete_output(base, copy):
                         print(f"FAIL  {c['id']}: the output folder of the copy was not deleted: {error}")
                         failures += 1
                 print(f"free disk space after {c['id']}: {free_gb():.1f} GB", flush=True)
