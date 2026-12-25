@@ -1,11 +1,12 @@
-"""Every version a toolchain bundle names must have a checksum, except jco (REQ-008, #810)."""
+"""Every bundle and default version must have a checksum, except jco (REQ-008, #810)."""
 
 load("@bazel_skylib//lib:unittest.bzl", "asserts", "unittest")
 load("@bundle_checksums_test//:results.bzl", "BUNDLES", "PLANTED_PROBLEMS", "PROBLEMS")
 
 def _bundles_test_impl(ctx):
     env = unittest.begin(ctx)
-    asserts.true(env, len(BUNDLES) > 0, "no bundles were checked")
+    asserts.true(env, len(BUNDLES) > 1, "no bundles were checked")
+    asserts.true(env, "language_extensions" in BUNDLES, "the default versions were not checked")
     asserts.equals(env, [], PROBLEMS)
     return unittest.end(env)
 

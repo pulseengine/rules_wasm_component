@@ -67,7 +67,7 @@ load("//wit:defs.bzl", "wasi_wit_dependencies")
 # For guaranteed compatibility, use version bundles from checksums/toolchain_bundles.json
 
 _DEFAULT_VERSIONS = {
-    "wasm_tools": "1.243.0",
+    "wasm_tools": "1.246.2",
     "wasmtime": "51.0.2",
     "wkg": "0.13.0",
     "tinygo": "0.40.1",
@@ -76,6 +76,13 @@ _DEFAULT_VERSIONS = {
     "node": "24.14.0",
     "componentize_py": "canary",
 }
+
+def language_default_versions():
+    """Returns the default versions, under the tool names of //checksums/tools."""
+    return {
+        "nodejs" if name == "node" else name.replace("_", "-"): version
+        for name, version in _DEFAULT_VERSIONS.items()
+    }
 
 # =============================================================================
 # RUST WASM EXTENSION (Core - Always Needed)
