@@ -29,6 +29,7 @@ For single-binary tools the line starts with `Error in download`.
 - Fixed: every version in the toolchain bundles can be fetched (#806). Four had no checksum in `checksums/tools`, so the fetch failed. A unit test now checks all bundles. jco is the one exception: npm installs it without a hash from this repository (#810). If you use one of these bundles, your tool versions change:
   - `stable-2025-12`: nodejs 20.18.0 to 24.14.1.
   - `experimental-p3`: wasm-tools 1.245.1 to 1.246.2, wit-bindgen 0.54.0 to 0.55.0, wasmtime 43.0.0 to 51.0.2. wasmtime 43.0.0 is affected by RUSTSEC-2026-0691 and -0693.
+- Fixed: `rust_wasm` and `all_wasm` can fetch their default wasm-tools. They named 1.243.0, which has no checksum in `checksums/tools`, so the fetch failed. The default is now 1.246.2, and the unit test for the bundles also checks the default versions in `wasm/language_extensions.bzl`.
 - Selecting a wasmtime version affected by RUSTSEC-2026-0691, -0692 or -0693 prints a warning that names the advisories and 51.0.2 as the fix. It does not fail the build.
 - Removed: `vendor_all_toolchains` and `vendor_export_action` in `//tools/vendor`. `vendor_all_toolchains` fails today with a missing-argument error before it downloads anything.
 - Fixed: `BAZEL_WASM_OFFLINE` and `BAZEL_WASM_VENDOR_DIR` work for tools released as archives, such as wasmtime and wasm-tools. They failed with `extract() got unexpected keyword argument 'type'`.

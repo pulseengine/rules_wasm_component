@@ -1,9 +1,12 @@
-"""Development-only repository that looks for bundle versions without a checksum.
+"""Development-only repository that looks for versions without a checksum.
 
-It compares //checksums:toolchain_bundles.json with //checksums/tools and writes
+It compares //checksums:toolchain_bundles.json and the default versions of
+//wasm:language_extensions.bzl with //checksums/tools and writes
 what is missing to results.bzl for bundle_checksums_tests.bzl. It also checks a
 planted bad bundle, so that the tests show the check can fail.
 """
+
+load("//wasm:language_extensions.bzl", "language_default_versions")
 
 # Installed by npm, without a hash from this repository (#810). The only exception.
 _NPM_TOOLS = ["jco"]
@@ -59,6 +62,14 @@ def _problems(registries, name, bundle):
 
 def _bundle_checksums_repo_impl(repository_ctx):
     bundles = json.decode(repository_ctx.read(Label("//checksums:toolchain_bundles.json")))["bundles"]
+    defaults = language_default_versions()
+
+    # npm fetches the default jco, and checksums/tools has no entry for it (#810).
+    defaults.pop("jco")
+    bundles["language_extensions"] = {
+        "tested_platforms": ["darwin_amd64", "darwin_arm64", "linux_amd64", "linux_arm64", "windows_amd64"],
+        "tools": defaults,
+    }
     tools = {tool: None for bundle in bundles.values() + [_PLANTED_BUNDLE] for tool in bundle["tools"]}
     checksums = repository_ctx.path(Label("//checksums:toolchain_bundles.json")).dirname
     registries = {}

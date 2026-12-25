@@ -388,6 +388,7 @@ guesses `bytecodealliance/<tool>`, which is rarely right for PulseEngine tools).
 - **Issues**: GitHub issues for bugs and feature requests
 - **Discussions**: GitHub discussions for questions
 - **Email**: <maintainers@rules-wasm-component.dev>
+- **Security problems**: report them privately, see our [security policy](https://github.com/pulseengine/.github/blob/main/SECURITY.md), not in a public issue.
 
 ### Common Issues
 
