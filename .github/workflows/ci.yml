@@ -563,7 +563,7 @@ jobs:
           submodules: false
 
       - name: Install git-cliff
-        uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2
         with:
           tool: git-cliff
 
