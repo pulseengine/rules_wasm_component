@@ -16,4 +16,4 @@ path = "src/lib.rs"
 # async: wohl's WITs declare `async func` (wohl#141); it needs alloc only.
 # realloc: cabi_realloc for string and list results.
 # macros stays off: export! comes from the CLI's --pub-export-macro output.
-wit-bindgen = { version = "0.63.0", default-features = false, features = ["async", "realloc"] }
+wit-bindgen = { version = "0.64.1", default-features = false, features = ["async", "realloc"] }
